@@ -106,7 +106,7 @@ if ($product_id > 0) {
                 </div>
 
                 <!-- Add to Cart -->
-                <form action="../cart/add_to_cart.php" method="POST" class="d-flex gap-3 align-items-center">
+                <form action="../cart/add.php" method="POST" class="d-flex gap-3 align-items-center">
                     <input type="hidden" name="product_id" value="<?php echo (int)$product["product_id"]; ?>">
 
                     <div style="width: 100px;">

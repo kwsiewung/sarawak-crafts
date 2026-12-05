@@ -1,9 +1,18 @@
 <?php
 
 require_once '../../config/db.php';
+require_once __DIR__ . '/../auth/auth.php';
 
 $product_id = $_POST['product_id'];
-$user_id = 2; // temporary test user
+
+$user = auth_current_user();
+
+if ($user === null)
+{
+    auth_redirect('modules/auth/login.php?next=checkout');
+}
+
+$user_id = $user['user_id'];
 
 // Find user's cart
 
