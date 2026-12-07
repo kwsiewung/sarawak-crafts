@@ -40,11 +40,14 @@ document.addEventListener("DOMContentLoaded", function () {
                     }
                     else
                     {
+                        const card =
+                            button.closest('.cart-item-card');
+
                         const messageBox =
-                            document.getElementById('cart-message');
+                            card.querySelector('.item-message');
 
                         messageBox.innerHTML = `
-                            <div class="alert alert-warning">
+                            <div class="alert alert-warning mt-2">
                                 ${data.message}
                             </div>
                         `;

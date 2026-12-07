@@ -125,6 +125,8 @@ $total += $subtotal;
 
     </form>
 
+    <div class="item-message"></div>
+
     <br>
 
     Subtotal:
