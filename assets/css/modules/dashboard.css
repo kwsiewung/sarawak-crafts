@@ -1,0 +1,82 @@
+.dashboard-page {
+    min-width: 0;
+}
+
+.dashboard-eyebrow {
+    color: var(--primary-color);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+.dashboard-filter {
+    border: 1px solid var(--border-color);
+}
+
+.dashboard-loading {
+    color: var(--muted-color);
+    font-size: 14px;
+}
+
+.summary-card {
+    min-height: 135px;
+    padding: 18px;
+}
+
+.summary-card p {
+    color: var(--muted-color);
+    margin: 12px 0 4px;
+    font-size: 14px;
+}
+
+.summary-card strong {
+    color: var(--dark-color);
+    font-size: clamp(20px, 3vw, 28px);
+}
+
+.summary-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #F8EEEE;
+    color: var(--primary-color);
+    font-size: 20px;
+}
+
+.chart-card h2 {
+    font-weight: 700;
+}
+
+.chart-wrap {
+    position: relative;
+    min-height: 280px;
+}
+
+.chart-wrap-wide {
+    min-height: 300px;
+    max-width: 620px;
+    margin: 0 auto;
+}
+
+.dashboard-empty {
+    min-height: 100%;
+    margin: 0;
+    color: var(--muted-color);
+    text-align: center;
+    padding-top: 120px;
+}
+
+@media (max-width: 575.98px) {
+    .summary-card {
+        min-height: 120px;
+        padding: 14px;
+    }
+
+    .chart-wrap {
+        min-height: 240px;
+    }
+}

@@ -21,13 +21,13 @@ role
 VALUES
 (
 'System Admin',
-'admin@sarawakcrafts.com',
+'admin@gmail.com',
 '0123456789',
 'Admin Office',
 '93000',
 'Kuching',
 'Sarawak',
-'$2y$10$examplehashedpassword',
+'$2y$10$o8VqIGTjJX8lgGaLB.GeqOD1OliePdS5C1wOOjENEFeiHQPQG1ITW',
 'admin'
 );
 

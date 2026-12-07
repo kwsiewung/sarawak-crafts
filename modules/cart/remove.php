@@ -1,10 +1,6 @@
 <?php
 
 require_once '../../config/db.php';
-<<<<<<< Updated upstream
-=======
-require_once __DIR__ . '/../auth/auth.php';
-
 // Detect AJAX request
 $is_ajax = strtolower(
     $_SERVER['HTTP_X_REQUESTED_WITH'] ?? ''
@@ -42,7 +38,6 @@ if ($user === null)
     auth_redirect('modules/auth/login.php?next=checkout');
     exit();
 }
->>>>>>> Stashed changes
 
 $user_id = (int) $user['user_id'];
 

@@ -1,10 +1,6 @@
 <?php
 
-<<<<<<< Updated upstream
 require_once '../../config/db.php';
-=======
-require_once __DIR__ . '/../../config/db.php';
-require_once __DIR__ . '/../auth/auth.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -25,7 +21,6 @@ $user = auth_current_user();
 if ($user === null) {
     cart_error('Login required');
 }
->>>>>>> Stashed changes
 
 // Validate request method
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -56,45 +51,10 @@ try {
 
     // Retrieve cart item belonging to current user
     $stmt = $pdo->prepare("
-<<<<<<< Updated upstream
         UPDATE cart_items
         SET quantity = quantity + 1
         WHERE cart_item_id = ?
     ");
-=======
-        SELECT
-            ci.cart_item_id,
-            ci.quantity,
-            p.price,
-            p.stock_quantity,
-            p.is_available
-        FROM cart_items ci
-        JOIN carts c
-            ON ci.cart_id = c.cart_id
-        JOIN products p
-            ON ci.product_id = p.product_id
-        WHERE ci.cart_item_id = ?
-          AND c.user_id = ?
-        FOR UPDATE
-    ");
-
-    $stmt->execute([
-        $cart_item_id,
-        $user_id
-    ]);
-
-    $item = $stmt->fetch(PDO::FETCH_ASSOC);
-
-    if (!$item) {
-        $pdo->rollBack();
-        cart_error('Cart item not found');
-    }
-
-    $quantity = (int) $item['quantity'];
-    $stock = (int) $item['stock_quantity'];
-    $price = (float) $item['price'];
-    $removed = false;
->>>>>>> Stashed changes
 
     // Increase quantity
     if ($action === 'increase') {
