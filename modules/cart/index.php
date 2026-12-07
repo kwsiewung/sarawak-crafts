@@ -55,8 +55,7 @@ foreach ($cart_items as $item) {
 
 <main class="container my-5">
 
-    <!-- Cart Header -->
-    <div class="cart-header">
+<?php foreach($cart_items as $item): ?>
 
         <h1>My Cart</h1>
 
@@ -239,6 +238,9 @@ foreach ($cart_items as $item) {
                                     RM <?= number_format($subtotal, 2) ?>
                                 </strong>
 
+<script src="../../assets/js/cart.js"></script>
+</body>
+</html>
                             </div>
 
                         </div>
@@ -341,6 +343,73 @@ foreach ($cart_items as $item) {
 
     <?php endif; ?>
 
+    <!-- Remove Product Confirmation Modal -->
+    <div class="modal fade"
+            id="removeCartModal"
+            tabindex="-1"
+            aria-labelledby="removeCartModalTitle"
+            aria-hidden="true">
+
+        <div class="modal-dialog modal-dialog-centered">
+
+            <div class="modal-content cart-confirm-modal">
+
+                <!-- Close Button -->
+                <div class="modal-header border-0 pb-0">
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="Close">
+                    </button>
+
+                </div>
+
+                <!-- Confirmation Content -->
+                <div class="modal-body text-center">
+
+                    <div class="cart-confirm-icon">
+                        <i class="bi bi-trash3"></i>
+                    </div>
+
+                    <h4 id="removeCartModalTitle">
+                        Remove this item?
+                    </h4>
+
+                    <p class="cart-confirm-description">
+                        Are you sure you want to remove
+                        <strong id="removeProductName">this product</strong>
+                        from your shopping cart?
+                    </p>
+
+                </div>
+
+                <!-- Confirmation Actions -->
+                <div class="modal-footer border-0">
+
+                    <button type="button"
+                            class="btn btn-outline-secondary"
+                            data-bs-dismiss="modal">
+                        Cancel
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-brand"
+                            id="confirmRemoveBtn">
+
+                        <i class="bi bi-trash3 me-2"></i>
+                        Remove Item
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
     <script src="../../assets/js/cart.js?v=1.0"></script>
 
 </main>
@@ -348,3 +417,4 @@ foreach ($cart_items as $item) {
 <?php
 require_once '../../includes/footer.php';
 ?>
+

@@ -1,9 +1,11 @@
 <?php
+=======
 require_once __DIR__ . "/../modules/auth/auth.php";
 
 $website_name = "SarawakMart";
 $base_url = auth_base_url();
 $page_title = $page_title ?? "Home";
+=======
 $account_user = auth_current_user();
 ?>
 
@@ -159,10 +161,16 @@ $account_user = auth_current_user();
                         </ul>
                     </div>
 
-                    <button class="btn btn-outline-dark" disabled>
+                    <!-- Shopping Cart Button -->
+                    <a href="<?= $base_url ?>modules/cart/index.php"
+                    class="btn btn-outline-dark text-nowrap"
+                    id="navbarCartButton">
+
                         <i class="bi bi-cart3"></i>
-                        Cart (0)
-                    </button>
+
+                        Cart (<span id="navbarCartCount"><?= $cart_count ?></span>)
+
+                    </a>
 
                 </div>
 
