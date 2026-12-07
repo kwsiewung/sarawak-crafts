@@ -40,11 +40,18 @@ document.addEventListener("DOMContentLoaded", function () {
                     }
                     else
                     {
-                        document.getElementById('cart-message').innerHTML = `
+                        const messageBox =
+                            document.getElementById('cart-message');
+
+                        messageBox.innerHTML = `
                             <div class="alert alert-warning">
                                 ${data.message}
                             </div>
                         `;
+
+                        setTimeout(() => {
+                            messageBox.innerHTML = '';
+                        }, 3000);
                     }
 
                 });
