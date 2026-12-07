@@ -1,3 +1,4 @@
+<<<<<<< Updated upstream
 # Private database configuration
 /config/db.local.php
 
@@ -15,3 +16,7 @@ Thumbs.db
 
 # Private database backup
 /config/dbcopy.php
+=======
+SarawakMart-V0.1.zip.zip
+*.zip
+>>>>>>> Stashed changes
