@@ -161,15 +161,18 @@ document.addEventListener("DOMContentLoaded", function () {
                     },
 
                     body: formData
-                })
-                .then(response => response.json())
-                .then(data => {
-                    console.log(data);
+                }
+            );
 
-                    if (data.success)
-                    {
-                        location.reload();
-                    }
+            if (!response.ok) {
+                throw new Error("Request failed");
+            }
+
+            const data = await response.json();
+
+            console.log("Cart response:", data);
+
+            if (!data.success) {
 
                 showMessage(
                     card,
@@ -219,25 +222,6 @@ document.addEventListener("DOMContentLoaded", function () {
             }
 
         } catch (error) {
-=======
-                    else
-                    {
-                        const card =
-                            button.closest('.cart-item-card');
-
-                        const messageBox =
-                            card.querySelector('.item-message');
-
-                        messageBox.innerHTML = `
-                            <div class="alert alert-warning mt-2">
-                                ${data.message}
-                            </div>
-                        `;
-
-                        setTimeout(() => {
-                            messageBox.innerHTML = '';
-                        }, 3000);
-                    }
 
             console.error("Cart request error:", error);
 

@@ -1,4 +1,3 @@
-
 <?php
 
 $page_title = "My Cart";
@@ -55,7 +54,8 @@ foreach ($cart_items as $item) {
 
 <main class="container my-5">
 
-<?php foreach($cart_items as $item): ?>
+    <!-- Cart Header -->
+    <div class="cart-header">
 
         <h1>My Cart</h1>
 
@@ -238,9 +238,6 @@ foreach ($cart_items as $item) {
                                     RM <?= number_format($subtotal, 2) ?>
                                 </strong>
 
-<script src="../../assets/js/cart.js"></script>
-</body>
-</html>
                             </div>
 
                         </div>
@@ -343,12 +340,13 @@ foreach ($cart_items as $item) {
 
     <?php endif; ?>
 
+
     <!-- Remove Product Confirmation Modal -->
     <div class="modal fade"
-            id="removeCartModal"
-            tabindex="-1"
-            aria-labelledby="removeCartModalTitle"
-            aria-hidden="true">
+         id="removeCartModal"
+         tabindex="-1"
+         aria-labelledby="removeCartModalTitle"
+         aria-hidden="true">
 
         <div class="modal-dialog modal-dialog-centered">
 
@@ -417,4 +415,3 @@ foreach ($cart_items as $item) {
 <?php
 require_once '../../includes/footer.php';
 ?>
-
