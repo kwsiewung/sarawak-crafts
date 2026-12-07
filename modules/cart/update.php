@@ -38,6 +38,32 @@ $action = $_POST['action'];
 if ($action === 'increase')
 {
     $stmt = $pdo->prepare("
+        SELECT
+            cart_items.quantity,
+            products.stock_quantity
+        FROM cart_items
+        JOIN products
+            ON cart_items.product_id = products.product_id
+        WHERE cart_item_id = ?
+    ");
+
+    $stmt->execute([$cart_item_id]);
+
+    $item = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    if ($item['quantity'] >= $item['stock_quantity'])
+    {
+        header('Content-Type: application/json');
+
+        echo json_encode([
+            'success' => false,
+            'message' => 'Maximum stock reached'
+        ]);
+
+        exit();
+    }
+
+    $stmt = $pdo->prepare("
         UPDATE cart_items
         SET quantity = quantity + 1
         WHERE cart_item_id = ?

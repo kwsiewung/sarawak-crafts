@@ -23,6 +23,8 @@ $user = auth_current_user();
 
 </div>
 
+<div id="cart-message"></div>
+
 <?php
 
 $user_id = $user['user_id'];
@@ -32,6 +34,7 @@ $stmt = $pdo->prepare("
         cart_items.cart_item_id,
         products.product_name,
         products.price,
+        products.stock_quantity,
         cart_items.quantity
     FROM cart_items
     JOIN carts
@@ -46,6 +49,23 @@ $stmt->execute([$user_id]);
 $cart_items = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 ?>
+
+<?php if (empty($cart_items)): ?>
+
+<div class="cart-empty">
+
+    <h3>Your cart is empty</h3>
+
+    <p>Add products to start shopping.</p>
+
+    <a href="../../index.php"
+       class="btn btn-brand">
+       Browse Products
+    </a>
+
+</div>
+
+<?php else: ?>
 
 <?php $total = 0; ?>
 
@@ -66,13 +86,16 @@ $total += $subtotal;
 
     <br>
 
-    RM <?php echo $item['price']; ?>
+    RM <?php echo number_format($item['price'], 2); ?>
 
-    <br>
+    <p>
+        Available Stock:
+        <?php echo $item['stock_quantity']; ?>
+    </p>
 
     <form method="POST"
-      action="update.php"
-      class="update-cart-form">
+        action="update.php"
+        class="update-cart-form">
 
         <input
             type="hidden"
@@ -88,7 +111,9 @@ $total += $subtotal;
             -
         </button>
 
-        <?php echo $item['quantity']; ?>
+        <span class="cart-quantity">
+            <?php echo $item['quantity']; ?>
+        </span>
 
         <button
             type="submit"
@@ -115,15 +140,14 @@ $total += $subtotal;
         value="<?php echo $item['cart_item_id']; ?>"
     >
 
-    <button type="submit">
+    <button type="submit"
+            class="btn btn-outline-danger btn-sm">
         Remove
     </button>
 
 </form>
 
 </div>
-
-<hr>
 
 <?php endforeach; ?>
 
@@ -141,15 +165,18 @@ $total += $subtotal;
             Continue Shopping
         </a>
 
-        <button class="btn btn-brand">
+        <a href="../checkout/index.php"
+            class="btn btn-brand">
             Checkout
-        </button>
+        </a>
 
     </div>
 
 </div>
 
-<script src="../../assets/js/cart.js"></script>
+<?php endif; ?>
+
+<script src="../../assets/js/cart.js?v=1.0"></script>
 </main>
 
 <?php

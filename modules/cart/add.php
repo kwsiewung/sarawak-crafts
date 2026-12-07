@@ -71,11 +71,39 @@ $stmt->execute([
 
 $existing_item = $stmt->fetch(PDO::FETCH_ASSOC);
 
+$stmt = $pdo->prepare("
+    SELECT stock_quantity
+    FROM products
+    WHERE product_id = ?
+");
+
+$stmt->execute([$product_id]);
+
+$product = $stmt->fetch(PDO::FETCH_ASSOC);
+
+$available_stock = (int)$product['stock_quantity'];
+
 
 // Update quantity if exists
 
 if ($existing_item)
 {
+    $new_quantity =
+        $existing_item['quantity'] + $quantity;
+
+    if ($new_quantity > $available_stock)
+    {
+        $_SESSION['cart_message'] =
+            'Cannot add more than available stock.';
+
+        $return_to = $_POST['return_to']
+            ?? 'index.php';
+
+        header("Location: " . $return_to);
+
+        exit();
+    }
+    
     $stmt = $pdo->prepare("
         UPDATE cart_items
         SET quantity = quantity + ?
@@ -89,17 +117,33 @@ if ($existing_item)
 }
 else
 {
-    $stmt = $pdo->prepare("
-        INSERT INTO cart_items
-        (cart_id, product_id, quantity)
-        VALUES (?, ?, ?)
-    ");
+    if ($quantity > $available_stock)
+    {
+        $_SESSION['cart_message'] =
+            'Cannot add more than available stock.';
 
-    $stmt->execute([
-        $cart_id,
-        $product_id,
-        $quantity
-    ]);
+        $return_to = $_POST['return_to']
+            ?? 'index.php';
+
+        header("Location: " . $return_to);
+
+        exit();
+    }
+    else
+    {
+        $stmt = $pdo->prepare("
+            INSERT INTO cart_items
+            (cart_id, product_id, quantity)
+            VALUES (?, ?, ?)
+        
+        ");
+
+        $stmt->execute([
+            $cart_id,
+            $product_id,
+            $quantity
+        ]);
+    }
 }
 
 $_SESSION['cart_message'] = 'Item added successfully!';

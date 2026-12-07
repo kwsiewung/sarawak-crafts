@@ -32,11 +32,19 @@ document.addEventListener("DOMContentLoaded", function () {
                 })
                 .then(response => response.json())
                 .then(data => {
-
                     console.log(data);
 
-                    if (data.success) {
+                    if (data.success)
+                    {
                         location.reload();
+                    }
+                    else
+                    {
+                        document.getElementById('cart-message').innerHTML = `
+                            <div class="alert alert-warning">
+                                ${data.message}
+                            </div>
+                        `;
                     }
 
                 });
