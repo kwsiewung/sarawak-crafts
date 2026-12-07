@@ -92,11 +92,11 @@ if ($product_id > 0) {
                 <div class="product-image rounded overflow-hidden border d-flex align-items-center justify-content-center"
                      style="min-height: 380px;">
                     <?php if (!empty($product["image_path"])): ?>
-                        <img src="../../<?php echo htmlspecialchars($product["image_path"]); ?>"
-                             alt="<?php echo htmlspecialchars($product["product_name"]); ?>"
-                             class="img-fluid w-100 h-100 object-fit-cover">
+                        <img src="<?php echo htmlspecialchars($base_url . 'assets/' . $product["image_path"]); ?>"
+                            alt="<?php echo htmlspecialchars($product["product_name"]); ?>"
+                            class="img-fluid w-100 h-100 object-fit-cover">
                     <?php else: ?>
-                        <i class="bi bi-image fs-1 text-muted"></i>
+                        <i class="bi bi-image"></i>
                     <?php endif; ?>
                 </div>
             </div>
