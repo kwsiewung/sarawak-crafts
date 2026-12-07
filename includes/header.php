@@ -1,10 +1,41 @@
 <?php
+<<<<<<< Updated upstream
+=======
+require_once __DIR__ . "/../modules/auth/auth.php";
+require_once __DIR__ . "/../config/db.php";
+
+>>>>>>> Stashed changes
 $website_name = "SarawakMart";
 $base_url = strpos(
     $_SERVER["SCRIPT_NAME"],
     "/sarawak-crafts/"
 ) === 0 ? "/sarawak-crafts/" : "/";
 $page_title = $page_title ?? "Home";
+<<<<<<< Updated upstream
+=======
+$account_user = auth_current_user();
+
+// Default cart quantity
+$cart_count = 0;
+
+// Get total cart quantity for the logged-in user
+if ($account_user !== null) {
+
+    $cart_stmt = $pdo->prepare("
+        SELECT COALESCE(SUM(cart_items.quantity), 0)
+        FROM cart_items
+        JOIN carts
+            ON cart_items.cart_id = carts.cart_id
+        WHERE carts.user_id = ?
+    ");
+
+    $cart_stmt->execute([
+        $account_user['user_id']
+    ]);
+
+    $cart_count = (int) $cart_stmt->fetchColumn();
+}
+>>>>>>> Stashed changes
 ?>
 
 <!DOCTYPE html>
@@ -120,10 +151,16 @@ $page_title = $page_title ?? "Home";
                         Login
                     </button>
 
-                    <button class="btn btn-outline-dark" disabled>
+                    <!-- Shopping Cart Button -->
+                    <a href="<?= $base_url ?>modules/cart/index.php"
+                    class="btn btn-outline-dark text-nowrap"
+                    id="navbarCartButton">
+
                         <i class="bi bi-cart3"></i>
-                        Cart (0)
-                    </button>
+
+                        Cart (<span id="navbarCartCount"><?= $cart_count ?></span>)
+
+                    </a>
 
                 </div>
 
