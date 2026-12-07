@@ -127,6 +127,9 @@ $account_user = auth_current_user();
                                 <li><a class="dropdown-item" href="<?= $base_url ?>modules/auth/register.php">Register</a></li>
                             <?php else: ?>
                                 <li><a class="dropdown-item" href="<?= $base_url ?>modules/auth/profile.php">Profile</a></li>
+                                <?php if (($account_user['role'] ?? '') === 'admin'): ?>
+                                    <li><a class="dropdown-item" href="<?= $base_url ?>modules/admin_dashboard/index.php">Admin Dashboard</a></li>
+                                <?php endif; ?>
                                 <li>
                                     <form method="post" action="<?= $base_url ?>modules/auth/logout.php">
                                         <input type="hidden" name="csrf_token" value="<?= auth_csrf_token() ?>">
