@@ -1,0 +1,746 @@
+/* ========================================
+   SarawakMart - Shopping Cart
+   ======================================== */
+
+
+/* ========================================
+   1. Cart Header
+   ======================================== */
+
+.cart-header {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.cart-header h1 {
+    font-size: 36px;
+    font-weight: 700;
+    color: #222;
+    margin-bottom: 10px;
+}
+
+.cart-header p {
+    color: #777;
+    font-size: 15px;
+    margin-bottom: 0;
+}
+
+
+/* ========================================
+   2. Cart Layout
+   ======================================== */
+
+.cart-layout {
+    align-items: flex-start;
+}
+
+.cart-list-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+.cart-list-header h4 {
+    font-size: 22px;
+    font-weight: 700;
+    margin: 0;
+}
+
+.cart-product-count {
+    color: #777;
+    font-size: 14px;
+}
+
+
+/* ========================================
+   3. Product Card
+   ======================================== */
+
+.cart-item-card {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+
+    background: #fff;
+    border: 1px solid #e8e4df;
+    border-radius: 16px;
+
+    padding: 22px;
+    margin-bottom: 18px;
+
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.cart-item-card:hover {
+    border-color: #d8ccc2;
+    box-shadow: 0 5px 18px rgba(0, 0, 0, 0.06);
+}
+
+
+/* ========================================
+   4. Product Image
+   ======================================== */
+
+.cart-product-image {
+    flex: 0 0 140px;
+
+    width: 140px;
+    height: 140px;
+
+    border-radius: 12px;
+    overflow: hidden;
+
+    background: #f5f1eb;
+}
+
+.cart-product-image img {
+    width: 100%;
+    height: 100%;
+
+    display: block;
+    object-fit: cover;
+}
+
+.cart-image-placeholder {
+    width: 100%;
+    height: 100%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #f5f1eb;
+    color: #b9aa98;
+
+    font-size: 36px;
+}
+
+
+/* ========================================
+   5. Product Information
+   ======================================== */
+
+.cart-product-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.cart-product-name {
+    color: #222;
+
+    font-size: 18px;
+    font-weight: 700;
+
+    line-height: 1.4;
+    margin-bottom: 8px;
+
+    overflow-wrap: anywhere;
+}
+
+.cart-product-price {
+    color: #8c1d20;
+
+    font-size: 17px;
+    font-weight: 600;
+
+    margin-bottom: 8px;
+}
+
+.cart-product-stock {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    color: #38834a;
+    font-size: 13px;
+
+    margin-bottom: 14px;
+}
+
+
+/* ========================================
+   6. Quantity Control
+   ======================================== */
+
+.cart-quantity-section {
+    display: flex;
+    align-items: center;
+}
+
+.update-cart-form {
+    display: inline-flex;
+    align-items: center;
+
+    border: 1px solid #ddd;
+    border-radius: 8px;
+
+    overflow: hidden;
+    background: #fff;
+}
+
+.update-cart-form button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 36px;
+    height: 36px;
+
+    border: none;
+    background: #f8f8f8;
+    color: #333;
+
+    font-size: 18px;
+    cursor: pointer;
+
+    transition:
+        background 0.2s ease,
+        color 0.2s ease;
+}
+
+.update-cart-form button:hover:not(:disabled) {
+    background: #8c1d20;
+    color: #fff;
+}
+
+.update-cart-form button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.cart-quantity {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 44px;
+    height: 36px;
+
+    padding: 0 8px;
+
+    color: #222;
+    font-size: 15px;
+    font-weight: 600;
+
+    border-left: 1px solid #ddd;
+    border-right: 1px solid #ddd;
+}
+
+
+/* ========================================
+   7. Product Actions
+   ======================================== */
+
+.cart-product-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: space-between;
+
+    align-self: stretch;
+    flex-shrink: 0;
+
+    min-width: 110px;
+}
+
+.cart-remove-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 36px;
+    height: 36px;
+
+    border: 1px solid #ead5d5;
+    border-radius: 8px;
+
+    background: #fff;
+    color: #8c1d20;
+
+    font-size: 16px;
+
+    transition: all 0.2s ease;
+}
+
+.cart-remove-btn:hover:not(:disabled) {
+    background: #8c1d20;
+    border-color: #8c1d20;
+    color: #fff;
+}
+
+.cart-remove-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+
+/* ========================================
+   8. Product Subtotal
+   ======================================== */
+
+.cart-subtotal {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+
+    gap: 5px;
+}
+
+.cart-subtotal-label {
+    font-size: 13px;
+    color: #888;
+}
+
+.cart-subtotal-value {
+    color: #8c1d20;
+
+    font-size: 19px;
+    font-weight: 700;
+
+    white-space: nowrap;
+}
+
+
+/* ========================================
+   9. Continue Shopping
+   ======================================== */
+
+.cart-continue-shopping {
+    margin-top: 26px;
+}
+
+.cart-continue-shopping .btn {
+    border-radius: 8px;
+
+    padding: 10px 20px;
+
+    font-size: 14px;
+    font-weight: 500;
+}
+
+
+/* ========================================
+   10. Order Summary
+   ======================================== */
+
+.cart-order-summary {
+    position: sticky;
+    top: 24px;
+}
+
+.cart-total-box {
+    background: #fff;
+
+    border: 1px solid #e8e4df;
+    border-radius: 16px;
+
+    padding: 26px;
+
+    box-shadow: 0 3px 15px rgba(0, 0, 0, 0.05);
+}
+
+.summary-title {
+    font-size: 22px;
+    font-weight: 700;
+
+    color: #222;
+
+    margin-bottom: 20px;
+}
+
+.cart-total-box hr {
+    border-color: #ddd;
+    opacity: 0.8;
+
+    margin: 20px 0;
+}
+
+.summary-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 12px;
+
+    margin-bottom: 18px;
+
+    font-size: 15px;
+}
+
+.summary-row span {
+    color: #666;
+}
+
+.summary-row strong {
+    color: #222;
+    font-weight: 600;
+}
+
+.summary-total {
+    margin-bottom: 24px;
+}
+
+.summary-total span {
+    display: block;
+
+    color: #666;
+    font-size: 14px;
+
+    margin-bottom: 8px;
+}
+
+.summary-total h3 {
+    color: #8c1d20;
+
+    font-size: 30px;
+    font-weight: 700;
+
+    margin: 0;
+}
+
+
+/* ========================================
+   11. Checkout Button
+   ======================================== */
+
+.cart-actions .btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 48px;
+
+    padding: 12px 16px;
+
+    border-radius: 8px;
+
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.cart-actions .btn-brand {
+    background: #8c1d20;
+    border-color: #8c1d20;
+    color: #fff;
+}
+
+.cart-actions .btn-brand:hover {
+    background: #70171a;
+    border-color: #70171a;
+    color: #fff;
+}
+
+
+/* ========================================
+   12. Empty Cart
+   ======================================== */
+
+.cart-empty {
+    background: #fff;
+
+    border: 1px solid #e8e4df;
+    border-radius: 16px;
+
+    padding: 70px 24px;
+
+    text-align: center;
+}
+
+.cart-empty > i {
+    display: inline-block;
+
+    color: #8c1d20;
+
+    margin-bottom: 20px;
+}
+
+.cart-empty h3 {
+    color: #222;
+
+    font-size: 24px;
+    font-weight: 700;
+
+    margin-bottom: 10px;
+}
+
+.cart-empty p {
+    color: #777;
+    margin-bottom: 24px;
+}
+
+.cart-empty .btn {
+    padding: 11px 24px;
+    border-radius: 8px;
+}
+
+
+/* ========================================
+   13. Cart Messages
+   ======================================== */
+
+#cart-message:not(:empty) {
+    margin-bottom: 20px;
+}
+
+.item-message .alert {
+    font-size: 13px;
+
+    padding: 8px 12px;
+    border-radius: 8px;
+}
+
+
+/* ========================================
+   14. Remove Confirmation Modal
+   ======================================== */
+
+#removeCartModal .modal-dialog {
+    max-width: 440px;
+}
+
+#removeCartModal .modal-content {
+    border: none;
+    border-radius: 20px;
+
+    overflow: hidden;
+
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.18);
+}
+
+#removeCartModal .modal-header {
+    padding: 18px 20px 0;
+}
+
+#removeCartModal .modal-body {
+    padding: 12px 30px 20px;
+}
+
+#removeCartModal .cart-confirm-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 72px;
+    height: 72px;
+
+    margin: 0 auto 22px;
+
+    background: #fbe9e9;
+    color: #8c1d20;
+
+    border-radius: 50%;
+
+    font-size: 30px;
+}
+
+#removeCartModalTitle {
+    font-size: 24px;
+    font-weight: 700;
+
+    color: #222;
+
+    margin-bottom: 14px;
+}
+
+#removeCartModal .cart-confirm-description {
+    color: #777;
+
+    font-size: 15px;
+    line-height: 1.7;
+
+    margin-bottom: 0;
+}
+
+#removeProductName {
+    color: #333;
+    font-weight: 600;
+}
+
+#removeCartModal .modal-footer {
+    display: flex;
+    flex-wrap: nowrap;
+
+    gap: 12px;
+
+    padding: 10px 30px 30px;
+}
+
+#removeCartModal .modal-footer .btn {
+    flex: 1;
+
+    min-width: 0;
+    min-height: 46px;
+
+    margin: 0;
+    padding: 10px 12px;
+
+    border-radius: 8px;
+
+    font-size: 14px;
+    font-weight: 600;
+}
+
+#removeCartModal .btn-outline-secondary {
+    border-color: #ddd;
+    color: #555;
+}
+
+#removeCartModal .btn-outline-secondary:hover {
+    background: #f2f2f2;
+    border-color: #ccc;
+    color: #333;
+}
+
+#confirmRemoveBtn {
+    background: #8c1d20;
+    border-color: #8c1d20;
+    color: #fff;
+}
+
+#confirmRemoveBtn:hover {
+    background: #70171a;
+    border-color: #70171a;
+}
+
+#confirmRemoveBtn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+
+/* ========================================
+   15. Responsive - Tablet
+   ======================================== */
+
+@media (max-width: 991.98px) {
+
+    .cart-order-summary {
+        position: static;
+    }
+
+    .cart-total-box {
+        margin-top: 10px;
+    }
+
+    .cart-header {
+        margin-bottom: 30px;
+    }
+
+}
+
+
+/* ========================================
+   16. Responsive - Mobile
+   ======================================== */
+
+@media (max-width: 575.98px) {
+
+    .cart-header h1 {
+        font-size: 28px;
+    }
+
+    .cart-header p {
+        font-size: 13px;
+    }
+
+    .cart-list-header h4 {
+        font-size: 18px;
+    }
+
+    .cart-product-count {
+        font-size: 12px;
+    }
+
+    .cart-item-card {
+        display: grid;
+
+        grid-template-columns: 90px minmax(0, 1fr);
+
+        gap: 14px;
+
+        padding: 16px;
+        border-radius: 12px;
+    }
+
+    .cart-product-image {
+        width: 90px;
+        height: 90px;
+
+        border-radius: 8px;
+    }
+
+    .cart-product-name {
+        font-size: 15px;
+    }
+
+    .cart-product-price {
+        font-size: 15px;
+    }
+
+    .cart-product-stock {
+        font-size: 12px;
+    }
+
+    .cart-product-actions {
+        grid-column: 1 / -1;
+
+        flex-direction: row;
+        align-items: center;
+
+        min-width: 0;
+
+        border-top: 1px solid #eee;
+
+        padding-top: 14px;
+    }
+
+    .cart-subtotal-value {
+        font-size: 17px;
+    }
+
+    .cart-total-box {
+        padding: 20px;
+    }
+
+    .summary-title {
+        font-size: 20px;
+    }
+
+    .summary-total h3 {
+        font-size: 26px;
+    }
+
+    .cart-continue-shopping .btn {
+        width: 100%;
+    }
+
+    .cart-empty {
+        padding: 50px 20px;
+    }
+
+    #removeCartModal .modal-dialog {
+        margin: 16px;
+    }
+
+    #removeCartModal .modal-body {
+        padding: 10px 22px 20px;
+    }
+
+    #removeCartModal .modal-footer {
+        padding: 10px 22px 24px;
+    }
+
+    #removeCartModalTitle {
+        font-size: 22px;
+    }
+
+    #removeCartModal .cart-confirm-description {
+        font-size: 14px;
+    }
+
+}

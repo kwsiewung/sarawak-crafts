@@ -17,6 +17,7 @@ concurrency:
 jobs:
   deploy:
     name: Deploy to InfinityFree
+    if: github.repository == 'kwsiewung/sarawak-crafts'
     runs-on: ubuntu-latest
 
     steps:
@@ -25,11 +26,18 @@ jobs:
 
       - name: Prepare website files
         run: |
-          mkdir -p deployment/modules
+          mkdir -p deployment/config
+
           cp index.php deployment/
           cp -r assets deployment/
           cp -r includes deployment/
-          cp -r modules/catalog deployment/modules/
+          cp -r modules deployment/
+
+          cp config/db.php deployment/config/
+
+          if [ -f config/helpers.php ]; then
+            cp config/helpers.php deployment/config/
+          fi
 
       - name: Deploy website via FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
@@ -49,5 +57,10 @@ jobs:
             **/*.sql
             **/*.md
             **/*.zip
-            **/config/**
+            **/*.log
+            **/*.bat
+            **/.gitkeep
+            **/db.local.php
+            **/db.example.php
+            **/test_db.php
             **/uploads/**

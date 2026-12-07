@@ -1,0 +1,22 @@
+<<<<<<< Updated upstream
+# Private database configuration
+/config/db.local.php
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Error logs
+*.log
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Private database backup
+/config/dbcopy.php
+=======
+SarawakMart-V0.1.zip.zip
+*.zip
+>>>>>>> Stashed changes
