@@ -151,15 +151,28 @@ function buildPageUrl($target_page) {
             </div>
 
             <div class="col-lg-5">
-
                 <div class="hero-visual">
+                    <!-- SarawakMart Brand Logo -->
+                    <div class="d-flex align-items-center justify-content-center mx-auto"
+                        style="
+                            width: 320px;
+                            max-width: 100%;
+                            aspect-ratio: 1 / 1;
+                            background-color: #FFF8E7;
+                            border-radius: 50%;
+                            padding: 40px;
+                            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+                        ">
 
-                    <i class="bi bi-basket"></i>
-
+                        <img
+                            src="<?php echo $base_url; ?>assets/images/brand/logo-icon.png"
+                            alt="SarawakMart Logo"
+                            class="img-fluid"
+                            style="width: 100%; height: auto; object-fit: contain;"
+                        >
+                    </div>
                 </div>
-
             </div>
-
         </div>
 
     </section>
@@ -342,9 +355,9 @@ function buildPageUrl($target_page) {
                             <!-- Product Image -->
                             <div class="product-image">
                                 <?php if (!empty($product["image_path"])): ?>
-                                    <img src="<?php echo htmlspecialchars($product["image_path"]); ?>"
-                                         alt="<?php echo htmlspecialchars($product["product_name"]); ?>"
-                                         class="img-fluid w-100 h-100 object-fit-cover">
+                                    <img src="<?php echo htmlspecialchars($base_url . 'assets/' . $product["image_path"]); ?>"
+                                        alt="<?php echo htmlspecialchars($product["product_name"]); ?>"
+                                        class="img-fluid w-100 h-100 object-fit-cover">
                                 <?php else: ?>
                                     <i class="bi bi-image"></i>
                                 <?php endif; ?>

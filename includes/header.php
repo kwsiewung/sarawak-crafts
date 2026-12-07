@@ -15,6 +15,8 @@ $account_user = auth_current_user();
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title><?php echo htmlspecialchars($page_title); ?> | <?php echo $website_name; ?></title>
+    <!-- SarawakMart Favicon -->
+    <link rel="icon" type="image/png" href="<?php echo $base_url; ?>assets/images/brand/hornbill.png">
 
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -48,9 +50,23 @@ $account_user = auth_current_user();
         <div class="container">
 
             <!-- Website Brand -->
-            <a class="navbar-brand"
+            <a class="navbar-brand d-flex align-items-center gap-2"
                 href="<?php echo $base_url; ?>">
-                SarawakMart 
+
+                <!-- SarawakMart Logo Icon -->
+                <img
+                    src="<?php echo $base_url; ?>assets/images/brand/logo-icon.png"
+                    alt=""
+                    style="width: 48px; height: 48px; object-fit: contain;"
+                >
+
+                <!-- SarawakMart Brand Name -->
+                <img
+                    src="<?php echo $base_url; ?>assets/images/brand/logo-withoutSlogan.png"
+                    alt="SarawakMart"
+                    style="width: 165px; height: auto; object-fit: contain;"
+                >
+
             </a>
 
             <!-- Mobile Menu Button -->
@@ -105,8 +121,11 @@ $account_user = auth_current_user();
                     <input id="catalogSearch" class="form-control me-2" type="search" name="search" placeholder="Search products..." aria-label="Search products" autocomplete="off"
                         <?php echo empty($module_js) ? "disabled" : ""; ?>>
 
-                    <button class="btn btn-outline-dark" type="submit" aria-label="Search"
-                        <?php echo empty($module_js) ? "disabled" : ""; ?>
+                    <button class="btn btn-outline-dark d-flex align-items-center justify-content-center"
+                        type="submit"
+                        aria-label="Search"
+                        style="min-width: 42px;"
+                        <?php echo empty($module_js) ? "disabled" : ""; ?>>
                         <i class="bi bi-search"></i>
                     </button>
 
