@@ -1,59 +1,40 @@
 <?php
 
-require_once '../../config/db.php';
+$page_title = "My Cart";
+$module_css = "cart.css";
 
-$stmt = $pdo->query("SELECT * FROM products");
-$products = $stmt->fetchAll(PDO::FETCH_ASSOC);
+require_once '../../config/db.php';
+require_once __DIR__ . '/../auth/auth.php';
+require_once '../../includes/header.php';
+
+$user = auth_current_user();
 
 ?>
 
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Shopping Cart</title>
-</head>
-<body>
+<main class="container my-5">
 
-<h1>Products</h1>
+<div class="cart-header">
 
-<?php foreach ($products as $product): ?>
+    <h1>My Cart</h1>
 
-    <div>
-        <h3><?php echo $product['product_name']; ?></h3>
-        <p>RM <?php echo $product['price']; ?></p>
-        
-        <form method="POST" action="add.php">
-    
-            <input
-                type="hidden"
-                name="product_id"
-                value="<?php echo $product['product_id']; ?>"
-            >
+    <p>
+        Review and manage your selected products.
+    </p>
 
-            <button type="submit">
-                Add To Cart
-            </button>
+</div>
 
-        </form>
-
-        <hr>
-        
-    </div>
-
-<?php endforeach; ?>
-
-
-<h2>My Cart</h2>
+<div id="cart-message"></div>
 
 <?php
 
-$user_id = 2;
+$user_id = $user['user_id'];
 
 $stmt = $pdo->prepare("
     SELECT
         cart_items.cart_item_id,
         products.product_name,
         products.price,
+        products.stock_quantity,
         cart_items.quantity
     FROM cart_items
     JOIN carts
@@ -69,6 +50,23 @@ $cart_items = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 ?>
 
+<?php if (empty($cart_items)): ?>
+
+<div class="cart-empty">
+
+    <h3>Your cart is empty</h3>
+
+    <p>Add products to start shopping.</p>
+
+    <a href="../../index.php"
+       class="btn btn-brand">
+       Browse Products
+    </a>
+
+</div>
+
+<?php else: ?>
+
 <?php $total = 0; ?>
 
 <?php foreach($cart_items as $item): ?>
@@ -80,21 +78,24 @@ $total += $subtotal;
 
 ?>
     
-<div>
+<div class="cart-item-card">
 
-    <strong>
+    <h4 class="cart-product-name">
         <?php echo $item['product_name']; ?>
-    </strong>
+    </h4>
 
     <br>
 
-    RM <?php echo $item['price']; ?>
+    RM <?php echo number_format($item['price'], 2); ?>
 
-    <br>
+    <p>
+        Available Stock:
+        <?php echo $item['stock_quantity']; ?>
+    </p>
 
     <form method="POST"
-      action="update.php"
-      class="update-cart-form">
+        action="update.php"
+        class="update-cart-form">
 
         <input
             type="hidden"
@@ -110,7 +111,9 @@ $total += $subtotal;
             -
         </button>
 
-        <?php echo $item['quantity']; ?>
+        <span class="cart-quantity">
+            <?php echo $item['quantity']; ?>
+        </span>
 
         <button
             type="submit"
@@ -121,6 +124,8 @@ $total += $subtotal;
         </button>
 
     </form>
+
+    <div class="item-message"></div>
 
     <br>
 
@@ -137,7 +142,8 @@ $total += $subtotal;
         value="<?php echo $item['cart_item_id']; ?>"
     >
 
-    <button type="submit">
+    <button type="submit"
+            class="btn btn-outline-danger btn-sm">
         Remove
     </button>
 
@@ -145,15 +151,36 @@ $total += $subtotal;
 
 </div>
 
-<hr>
-
 <?php endforeach; ?>
 
-<h3>
-Cart Total:
-RM <?php echo number_format($total, 2); ?>
-</h3>
+<div class="cart-total-box">
 
-<script src="../../assets/js/cart.js"></script>
-</body>
-</html>
+    <h3>
+        Cart Total:
+        RM <?php echo number_format($total, 2); ?>
+    </h3>
+
+    <div class="cart-actions">
+
+        <a href="../../index.php"
+           class="btn btn-outline-dark">
+            Continue Shopping
+        </a>
+
+        <a href="../checkout/index.php"
+            class="btn btn-brand">
+            Checkout
+        </a>
+
+    </div>
+
+</div>
+
+<?php endif; ?>
+
+<script src="../../assets/js/cart.js?v=1.0"></script>
+</main>
+
+<?php
+require_once '../../includes/footer.php';
+?>

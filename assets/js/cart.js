@@ -32,11 +32,29 @@ document.addEventListener("DOMContentLoaded", function () {
                 })
                 .then(response => response.json())
                 .then(data => {
-
                     console.log(data);
 
-                    if (data.success) {
+                    if (data.success)
+                    {
                         location.reload();
+                    }
+                    else
+                    {
+                        const card =
+                            button.closest('.cart-item-card');
+
+                        const messageBox =
+                            card.querySelector('.item-message');
+
+                        messageBox.innerHTML = `
+                            <div class="alert alert-warning mt-2">
+                                ${data.message}
+                            </div>
+                        `;
+
+                        setTimeout(() => {
+                            messageBox.innerHTML = '';
+                        }, 3000);
                     }
 
                 });

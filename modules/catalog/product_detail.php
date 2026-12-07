@@ -52,6 +52,35 @@ if ($product_id > 0) {
         </div>
 
     <?php else: ?>
+
+        <?php if (!empty($_SESSION['cart_message'])): ?>
+
+        <div class="alert alert-success">
+
+            <?php
+            echo $_SESSION['cart_message'];
+            unset($_SESSION['cart_message']);
+            ?>
+
+            <div class="mt-3">
+
+                <a href="../../index.php"
+                class="btn btn-outline-success btn-sm">
+                    Continue Shopping
+                </a>
+
+                <a href="../cart/index.php"
+                class="btn btn-success btn-sm">
+                    View Cart
+                </a>
+
+            </div>
+
+        </div>
+
+        <?php endif; ?>
+
+
         <?php
             $is_out_of_stock = ($product["stock_quantity"] <= 0 || !$product["is_available"]);
         ?>
@@ -106,8 +135,15 @@ if ($product_id > 0) {
                 </div>
 
                 <!-- Add to Cart -->
-                <form action="../cart/add_to_cart.php" method="POST" class="d-flex gap-3 align-items-center">
-                    <input type="hidden" name="product_id" value="<?php echo (int)$product["product_id"]; ?>">
+                <form action="../cart/add.php" method="POST" class="d-flex gap-3 align-items-center">
+                    <input type="hidden"
+                        name="product_id" 
+                        value="<?php echo (int)$product["product_id"]; ?>">
+                    
+                    <input type="hidden"
+                        name="return_to"
+                        value="../catalog/product_detail.php?product_id=<?php 
+                    echo (int)$product["product_id"]; ?>">
 
                     <div style="width: 100px;">
                         <input type="number"
