@@ -3,6 +3,7 @@
 require_once __DIR__ . '/../../auth/auth.php';
 $admin_user = auth_require_role('admin');
 require_once __DIR__ . '/product_images.php';
+require_once __DIR__ . '/../includes/stock.php';
 
 $pdo = auth_db();
 $base_url = auth_base_url();
@@ -46,6 +47,9 @@ if ($is_post) {
     if ($action === 'save') {
         $mode = $read($_POST, 'id') === '' ? 'add' : 'edit';
         $original = $mode === 'edit' ? $find_product($posted_id) : [];
+        $initial_stock = filter_var($_POST['initial_stock'] ?? '', FILTER_VALIDATE_INT, [
+            'options' => ['min_range' => -2147483648, 'max_range' => ADMIN_MAX_STOCK],
+        ]);
         foreach (['product_name', 'category_id', 'description', 'price', 'stock_quantity', 'is_available'] as $key) {
             $values[$key] = $read($_POST, $key);
         }
@@ -62,8 +66,12 @@ if ($is_post) {
         if (!preg_match('/^\d{1,8}(?:\.\d{1,2})?$/D', $values['price'])) {
             $errors[] = 'Enter a price from RM 0.00 to RM 99,999,999.99 with up to two decimal places.';
         }
-        if (filter_var($values['stock_quantity'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => 2147483647]]) === false) {
+        $requested_stock = filter_var($values['stock_quantity'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => ADMIN_MAX_STOCK]]);
+        if ($requested_stock === false) {
             $errors[] = 'Enter a non-negative whole number for stock.';
+        }
+        if ($mode === 'edit' && $initial_stock === false) {
+            $errors[] = 'Reopen the product editor to load the current stock before saving.';
         }
         if (!in_array($values['is_available'], ['0', '1'], true)) {
             $errors[] = 'Choose a valid publication status.';
@@ -75,20 +83,28 @@ if ($is_post) {
                 $new_image = store_product_image($_FILES['image'] ?? null);
                 $fields = [
                     $values['category_id'], $values['product_name'], $values['description'],
-                    $values['price'], $values['stock_quantity'], $values['is_available'],
+                    $values['price'], $values['is_available'],
                 ];
                 if ($mode === 'add') {
-                    $pdo->prepare('INSERT INTO products (category_id, product_name, description, price, stock_quantity, is_available, image_path)
-                        VALUES (?, ?, ?, ?, ?, ?, ?)')->execute([...$fields, $new_image ?? '']);
+                    $pdo->prepare('INSERT INTO products (category_id, product_name, description, price, is_available, stock_quantity, image_path)
+                        VALUES (?, ?, ?, ?, ?, ?, ?)')->execute([...$fields, $requested_stock, $new_image ?? '']);
                 } else {
                     $pdo->beginTransaction();
-                    $lock = $pdo->prepare('SELECT product_id FROM products WHERE product_id = ? FOR UPDATE');
+                    $lock = $pdo->prepare('SELECT stock_quantity FROM products WHERE product_id = ? FOR UPDATE');
                     $lock->execute([$posted_id]);
-                    if (!$lock->fetchColumn()) {
+                    $current_stock = $lock->fetchColumn();
+                    if ($current_stock === false) {
                         throw new DomainException('This product was deleted before the changes were saved.');
                     }
+                    $current_stock = (int) $current_stock;
+                    if ($requested_stock !== $initial_stock) {
+                        if ($current_stock !== $initial_stock) {
+                            throw new DomainException('Stock changed after you opened this product. Reopen the editor or adjust stock from Inventory.');
+                        }
+                        admin_update_stock($pdo, (int) $admin_user['user_id'], $posted_id, $current_stock, $requested_stock);
+                    }
                     $statement = $pdo->prepare('UPDATE products SET category_id = ?, product_name = ?, description = ?,
-                        price = ?, stock_quantity = ?, is_available = ?, image_path = COALESCE(?, image_path)
+                        price = ?, is_available = ?, image_path = COALESCE(?, image_path)
                         WHERE product_id = ?');
                     $statement->execute([...$fields, $new_image, $posted_id]);
                     $pdo->commit();
@@ -163,6 +179,7 @@ if ($is_post) {
     }
 } elseif ($mode === 'edit') {
     $values = $find_product($product_id);
+    $initial_stock = (int) $values['stock_quantity'];
 } elseif ($mode === 'delete') {
     $product = $find_product($product_id);
 } elseif ($mode === 'add') {

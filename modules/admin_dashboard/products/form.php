@@ -5,6 +5,7 @@
     <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
     <?php if ($mode === 'edit'): ?>
         <input type="hidden" name="id" value="<?= (int) ($posted_id ?? $product_id) ?>">
+        <input type="hidden" name="initial_stock" value="<?= $initial_stock === false ? '' : (int) $initial_stock ?>">
     <?php endif; ?>
     <div class="row g-3">
         <div class="col-md-7">
@@ -32,7 +33,7 @@
         </div>
         <div class="col-sm-4">
             <label class="form-label" for="stock_quantity">Stock quantity</label>
-            <input class="form-control" id="stock_quantity" name="stock_quantity" type="number" min="0" max="2147483647" step="1" value="<?= $escape($values['stock_quantity']) ?>" required>
+            <input class="form-control" id="stock_quantity" name="stock_quantity" type="number" min="0" max="<?= ADMIN_MAX_STOCK ?>" step="1" value="<?= $escape($values['stock_quantity']) ?>" required>
         </div>
         <div class="col-sm-4">
             <label class="form-label" for="is_available">Publication</label>

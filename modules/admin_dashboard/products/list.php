@@ -124,7 +124,7 @@ $page_url = static fn(int $number): string => $escape($products_url . '?' . http
                         </th>
                         <td><?= $escape($product['category_name']) ?></td>
                         <td class="text-nowrap">RM <?= number_format((float) $product['price'], 2) ?></td>
-                        <td><?= $stock ?><small class="d-block text-nowrap"><?= $stock === 0 ? 'Out of stock' : ($stock <= 5 ? 'Low stock' : 'In stock') ?></small></td>
+                        <td><?= $stock ?><small class="d-block text-nowrap"><?= admin_stock_status($stock) ?></small></td>
                         <td><span class="badge <?= $published ? 'text-bg-success' : 'text-bg-secondary' ?>"><?= $published ? 'Published' : 'Unpublished' ?></span></td>
                         <td>
                             <div class="d-flex flex-wrap gap-1">
