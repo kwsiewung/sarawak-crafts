@@ -27,6 +27,7 @@ $stmt = $pdo->prepare("
         products.image_path,
         products.price,
         products.stock_quantity,
+        products.is_available,
         cart_items.quantity
     FROM cart_items
     JOIN carts
@@ -44,9 +45,14 @@ $cart_items = $stmt->fetchAll(PDO::FETCH_ASSOC);
 $total = 0;
 $total_quantity = 0;
 $product_count = count($cart_items);
+$unavailable_count = 0;
 
 foreach ($cart_items as $item) {
-    $total += $item['price'] * $item['quantity'];
+    if ((int) $item['is_available']) {
+        $total += $item['price'] * $item['quantity'];
+    } else {
+        $unavailable_count++;
+    }
     $total_quantity += (int) $item['quantity'];
 }
 
@@ -66,6 +72,10 @@ foreach ($cart_items as $item) {
     </div>
 
     <div id="cart-message"></div>
+    <?php if (!empty($_SESSION['cart_message'])): ?>
+        <p class="alert alert-warning" role="status"><?= auth_escape($_SESSION['cart_message']) ?></p>
+        <?php unset($_SESSION['cart_message']); ?>
+    <?php endif; ?>
 
     <?php if (empty($cart_items)): ?>
 
@@ -146,7 +156,9 @@ foreach ($cart_items as $item) {
 
                             <div class="cart-product-stock">
 
-                                <?php if ($item['stock_quantity'] > 0): ?>
+                                <?php if (!(int) $item['is_available']): ?>
+                                    <span class="text-danger">No longer available for purchase</span>
+                                <?php elseif ($item['stock_quantity'] > 0): ?>
 
                                     <i class="bi bi-check-circle"></i>
                                     <?= (int) $item['stock_quantity'] ?> in stock
@@ -192,6 +204,7 @@ foreach ($cart_items as $item) {
                                         name="action"
                                         value="increase"
                                         aria-label="Increase quantity"
+                                        <?= (int) $item['is_available'] ? '' : 'disabled' ?>
                                     >
                                         <i class="bi bi-plus"></i>
                                     </button>
@@ -320,8 +333,11 @@ foreach ($cart_items as $item) {
                         <!-- Checkout Button -->
                         <div class="cart-actions">
 
-                            <a href="../checkout/index.php"
-                               class="btn btn-brand w-100">
+                            <p id="cart-unavailable-warning" class="text-danger mb-2" role="status" <?= $unavailable_count ? '' : 'hidden' ?>>
+                                Remove unavailable products before proceeding to checkout.
+                            </p>
+                            <a id="cart-checkout-link" href="../checkout/index.php"
+                               class="btn btn-brand w-100 <?= $unavailable_count ? 'd-none' : '' ?>">
 
                                 Proceed to Checkout
                                 <i class="bi bi-arrow-right ms-2"></i>

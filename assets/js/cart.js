@@ -117,6 +117,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
         updateNavbarCart(data.total_quantity);
 
+        const hasUnavailable = Number(data.unavailable_count) > 0;
+        document.querySelector('#cart-checkout-link')?.classList.toggle('d-none', hasUnavailable);
+        const warning = document.querySelector('#cart-unavailable-warning');
+        if (warning) {
+            warning.hidden = !hasUnavailable;
+        }
+
     }
 
 

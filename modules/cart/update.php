@@ -84,7 +84,8 @@ try
             products.product_id,
             products.product_name,
             products.price,
-            products.stock_quantity
+            products.stock_quantity,
+            products.is_available
 
         FROM cart_items
 
@@ -133,6 +134,10 @@ try
 
     if ($action === 'increase')
     {
+        if (!(int) $item['is_available']) {
+            $pdo->rollBack();
+            cart_response(['success' => false, 'message' => 'This product is no longer available for purchase.']);
+        }
         // Prevent quantity exceeding stock
         if ($quantity >= $stock_quantity)
         {
@@ -217,11 +222,11 @@ try
 
             COALESCE(
                 SUM(
-                    products.price *
-                    cart_items.quantity
+                    CASE WHEN products.is_available = 1 THEN products.price * cart_items.quantity ELSE 0 END
                 ),
                 0
-            ) AS cart_total
+            ) AS cart_total,
+            COALESCE(SUM(products.is_available <> 1), 0) AS unavailable_count
 
         FROM cart_items
 
@@ -274,6 +279,7 @@ try
         'total_quantity' =>
             (int) $summary['total_quantity'],
 
+        'unavailable_count' => (int) $summary['unavailable_count'],
         'cart_total' =>
             round((float) $summary['cart_total'], 2)
 

@@ -185,9 +185,9 @@
         const request = new AbortController();
         activeRequest = request;
         errorBox.classList.add('d-none');
+        const parameters = new URLSearchParams(new FormData(filterForm));
         setLoading(true);
 
-        const parameters = new URLSearchParams(new FormData(filterForm));
         try {
             const response = await fetch(window.dashboardDataEndpoint + '?' + parameters.toString(), {
                 headers: { Accept: 'application/json' },

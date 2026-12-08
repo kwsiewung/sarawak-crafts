@@ -36,7 +36,7 @@ $per_page = 8;
 $offset = ($page - 1) * $per_page;
 
 // Build dynamic WHERE conditions safely
-$conditions = [];
+$conditions = ['p.is_available = 1'];
 $params = [];
 
 if ($search !== "") {
