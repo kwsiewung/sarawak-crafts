@@ -105,6 +105,14 @@
     max-width: 56rem;
 }
 
+.admin-category-form {
+    max-width: 42rem;
+}
+
+.admin-categories-table {
+    min-width: 34rem;
+}
+
 .admin-products-table {
     min-width: 50rem;
 }

@@ -12,7 +12,7 @@ $admin_navigation = [
     ],
     'Store Management' => [
         'Products' => ['box-seam', $admin_base_url . 'modules/admin_dashboard/products/index.php'],
-        'Categories' => ['tags', null],
+        'Categories' => ['tags', $admin_base_url . 'modules/admin_dashboard/categories/index.php'],
         'Inventory' => ['boxes', null],
         'Media' => ['images', null],
     ],
