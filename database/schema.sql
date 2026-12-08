@@ -112,6 +112,7 @@ CREATE TABLE IF NOT EXISTS orders (
     shipping_address VARCHAR(350) NOT NULL,
     tracking_number VARCHAR(100) NULL,
     admin_notes TEXT NULL,
+    inventory_state ENUM('not_deducted', 'deducted', 'restored') NULL DEFAULT NULL,
 
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP

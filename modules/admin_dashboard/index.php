@@ -1,5 +1,7 @@
 <?php
 require_once __DIR__ . '/../auth/auth.php';
+require_once __DIR__ . '/includes/stock.php';
+require_once __DIR__ . '/includes/order_workflow.php';
 
 $admin_user = auth_require_role('admin');
 
@@ -29,12 +31,9 @@ require __DIR__ . '/includes/layout_header.php';
                 <label class="form-label" for="orderStatus">Order status</label>
                 <select class="form-select" id="orderStatus" name="order_status">
                     <option value="">All</option>
-                    <option value="Pending Payment">Pending Payment</option>
-                    <option value="Confirmed">Confirmed</option>
-                    <option value="Processing">Processing</option>
-                    <option value="Completed">Completed</option>
-                    <option value="Cancelled">Cancelled</option>
-                    <option value="Failed">Failed</option>
+                    <?php foreach (ADMIN_ORDER_STATUSES as $status): ?>
+                        <option value="<?= auth_escape($status) ?>"><?= auth_escape($status) ?></option>
+                    <?php endforeach; ?>
                 </select>
             </div>
             <div class="col-sm-6 col-lg-3 d-flex gap-2">
@@ -78,7 +77,7 @@ require __DIR__ . '/includes/layout_header.php';
         <div class="col">
             <article class="summary-card site-card h-100">
                 <i class="bi bi-exclamation-triangle summary-icon" aria-hidden="true"></i>
-                <p>Low-Stock Products (10 or fewer)</p><strong id="lowStockProducts">--</strong>
+                <p>Published Low-Stock Products (1–<?= ADMIN_LOW_STOCK_THRESHOLD ?> units)</p><strong id="lowStockProducts">--</strong>
             </article>
         </div>
     </section>

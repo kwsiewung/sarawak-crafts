@@ -2,6 +2,8 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../auth/auth.php';
+require_once __DIR__ . '/includes/stock.php';
+require_once __DIR__ . '/includes/order_workflow.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -54,7 +56,7 @@ if ($startDate !== '' && $endDate !== '' && $startDate > $endDate) {
     dashboard_json_error(422, 'Start date cannot be after end date.');
 }
 
-$validStatuses = ['Pending Payment', 'Confirmed', 'Processing', 'Completed', 'Cancelled', 'Failed'];
+$validStatuses = ADMIN_ORDER_STATUSES;
 if ($orderStatus !== '' && !in_array($orderStatus, $validStatuses, true)) {
     dashboard_json_error(422, 'Invalid order status.');
 }
@@ -106,7 +108,7 @@ try {
 
     $lowStockProducts = (int) $pdo->query("
         SELECT COUNT(*) FROM products
-        WHERE is_available = 1 AND stock_quantity <= 10
+        WHERE is_available = 1 AND stock_quantity BETWEEN 1 AND " . ADMIN_LOW_STOCK_THRESHOLD . "
     ")->fetchColumn();
 
     $categoryStatement = $pdo->prepare("
@@ -168,7 +170,7 @@ try {
         $statusWhere
         GROUP BY o.order_status
         ORDER BY FIELD(o.order_status,
-            'Pending Payment', 'Confirmed', 'Processing', 'Completed', 'Cancelled', 'Failed')
+            'Pending Payment', 'Confirmed', 'Processing', 'Shipped', 'Completed', 'Cancelled', 'Failed')
     ");
     $statusStatement->execute($statusParameters);
     $orderStatusDistribution = array_map(

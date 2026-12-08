@@ -13,12 +13,12 @@ $admin_navigation = [
     'Store Management' => [
         'Products' => ['box-seam', $admin_base_url . 'modules/admin_dashboard/products/index.php'],
         'Categories' => ['tags', $admin_base_url . 'modules/admin_dashboard/categories/index.php'],
-        'Inventory' => ['boxes', null],
+        'Inventory' => ['boxes', $admin_base_url . 'modules/admin_dashboard/inventory/index.php'],
         'Media' => ['images', null],
     ],
     'Business Management' => [
-        'Orders' => ['receipt', null],
-        'Members' => ['people', null],
+        'Orders' => ['receipt', $admin_base_url . 'modules/admin_dashboard/orders/index.php'],
+        'Members' => ['people', $admin_base_url . 'modules/admin_dashboard/members/index.php'],
         'Reports' => ['bar-chart', null],
     ],
 ];
@@ -52,21 +52,21 @@ $admin_navigation = [
                 </a>
                 <p class="admin-slogan">Local Products, Global Opportunities</p>
                 <nav aria-label="Admin navigation">
-                    <?php foreach ($admin_navigation as $group => $items): ?>
-                        <p class="admin-nav-heading"><?= auth_escape($group) ?></p>
+                    <?php foreach ($admin_navigation as $admin_group => $admin_items): ?>
+                        <p class="admin-nav-heading"><?= auth_escape($admin_group) ?></p>
                         <ul class="list-unstyled mb-4">
-                            <?php foreach ($items as $label => [$icon, $url]): ?>
+                            <?php foreach ($admin_items as $admin_label => [$admin_icon, $admin_url]): ?>
                                 <li>
-                                    <?php if ($url !== null): ?>
-                                        <a class="admin-nav-item" href="<?= $url ?>"
-                                           <?= $label === $admin_section ? 'aria-current="page"' : '' ?>>
-                                            <i class="bi bi-<?= auth_escape($icon) ?>" aria-hidden="true"></i>
-                                            <?= auth_escape($label) ?>
+                                    <?php if ($admin_url !== null): ?>
+                                        <a class="admin-nav-item" href="<?= $admin_url ?>"
+                                           <?= $admin_label === $admin_section ? 'aria-current="page"' : '' ?>>
+                                            <i class="bi bi-<?= auth_escape($admin_icon) ?>" aria-hidden="true"></i>
+                                            <?= auth_escape($admin_label) ?>
                                         </a>
                                     <?php else: ?>
                                         <span class="admin-nav-item admin-nav-pending">
-                                            <i class="bi bi-<?= auth_escape($icon) ?>" aria-hidden="true"></i>
-                                            <?= auth_escape($label) ?>
+                                            <i class="bi bi-<?= auth_escape($admin_icon) ?>" aria-hidden="true"></i>
+                                            <?= auth_escape($admin_label) ?>
                                             <small>Coming soon</small>
                                         </span>
                                     <?php endif; ?>

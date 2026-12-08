@@ -145,6 +145,38 @@
     background: var(--white-color);
 }
 
+@media print {
+    .admin-portal {
+        background: #fff;
+    }
+
+    .admin-portal .admin-shell {
+        display: block;
+    }
+
+    .admin-sidebar,
+    .admin-topbar,
+    .admin-content > nav {
+        display: none !important;
+    }
+
+    .admin-content {
+        padding: 0;
+    }
+
+    .admin-content .site-card {
+        box-shadow: none;
+    }
+
+    .admin-content .table-responsive {
+        overflow: visible;
+    }
+
+    .admin-content tr {
+        break-inside: avoid;
+    }
+}
+
 @media (min-width: 992px) {
     .admin-shell {
         display: grid;
