@@ -51,6 +51,7 @@ foreach ($cart_items as $item) {
     $total_quantity += (int) $item['quantity'];
 }
 
+$shop_page_url = $base_url . "modules/catalog/index.php";
 ?>
 
 <main class="container my-5">
@@ -78,7 +79,7 @@ foreach ($cart_items as $item) {
 
             <p>Add products to start shopping.</p>
 
-            <a href="../../index.php"
+            <a href="<?= htmlspecialchars($shop_page_url) ?>"
                class="btn btn-brand">
                 Browse Products
             </a>
@@ -252,7 +253,7 @@ foreach ($cart_items as $item) {
                 <!-- Continue Shopping -->
                 <div class="cart-continue-shopping">
 
-                    <a href="../../index.php"
+                    <a href="<?= htmlspecialchars($shop_page_url) ?>"
                        class="btn btn-outline-dark">
 
                         <i class="bi bi-arrow-left me-2"></i>
@@ -416,5 +417,9 @@ foreach ($cart_items as $item) {
 
 <?php
 require_once '../../includes/footer.php';
+<<<<<<< Updated upstream
 ?>
 
+=======
+?>
+>>>>>>> Stashed changes
