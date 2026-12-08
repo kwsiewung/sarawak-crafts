@@ -1,3 +1,24 @@
+<?php
+// Detect subfolder automatically if $base_url is missing or just "/"
+$script_dir = str_replace("\\", "/", dirname($_SERVER["SCRIPT_NAME"] ?? "/"));
+$project_prefix = preg_replace("#/(modules|admin|auth|cart|catalog|checkout|includes|config|database).*$#", "", $script_dir);
+$project_prefix = ($project_prefix === "" || $project_prefix === "/") ? "/" : rtrim($project_prefix, "/") . "/";
+
+if (!empty($base_url) && rtrim($base_url, "/") !== "") {
+    $footer_base_url = rtrim($base_url, "/") . "/";
+    if ($footer_base_url === "/" && $project_prefix !== "/") {
+        $footer_base_url = $project_prefix;
+    }
+} else {
+    $footer_base_url = $project_prefix;
+}
+
+$footer_home_url = $home_url ?? ($footer_base_url . "index.php");
+$footer_shop_url = $shop_url ?? ($footer_base_url . "modules/catalog/index.php");
+$footer_categories_url = $categories_url ?? ($footer_base_url . "modules/catalog/categories.php");
+$footer_about_url = $about_url ?? ($footer_base_url . "about.php");
+?>
+
 <!-- Footer -->
 <footer class="site-footer mt-auto pt-5 pb-3">
 
@@ -24,39 +45,79 @@
 
             </div>
 
-            <!-- Quick Links -->
+            <!-- Marketplace Links -->
             <div class="col-lg-2 col-md-6">
 
-                <h6 class="fw-bold mb-3">Quick Links</h6>
+                <h6 class="fw-bold mb-3">Marketplace</h6>
 
                 <ul class="list-unstyled small">
 
                     <li class="mb-2">
-                        <a href="<?php echo $base_url; ?>"
+                        <a href="<?= htmlspecialchars($footer_home_url) ?>"
                            class="text-white-50 text-decoration-none">
                             Home
                         </a>
                     </li>
 
-                    <li class="mb-2 text-white-50">Shop</li>
-                    <li class="mb-2 text-white-50">Categories</li>
-                    <li class="mb-2 text-white-50">About Us</li>
+                    <li class="mb-2">
+                        <a href="<?= htmlspecialchars($footer_categories_url) ?>"
+                           class="text-white-50 text-decoration-none">
+                            Categories
+                        </a>
+                    </li>
+
+                    <li class="mb-2">
+                        <a href="<?= htmlspecialchars($footer_shop_url) ?>"
+                           class="text-white-50 text-decoration-none">
+                            Shop All
+                        </a>
+                    </li>
+
+                    <li class="mb-2">
+                        <a href="<?= htmlspecialchars($footer_about_url) ?>"
+                           class="text-white-50 text-decoration-none">
+                            About Us
+                        </a>
+                    </li>
 
                 </ul>
 
             </div>
 
-            <!-- Customer Service -->
+            <!-- Customer & Seller Support -->
             <div class="col-lg-3 col-md-6">
 
-                <h6 class="fw-bold mb-3">Customer Service</h6>
+                <h6 class="fw-bold mb-3">Support &amp; Accounts</h6>
 
-                <ul class="list-unstyled small text-white-50">
+                <ul class="list-unstyled small">
 
-                    <li class="mb-2">My Account</li>
-                    <li class="mb-2">Order Tracking</li>
-                    <li class="mb-2">Shipping Information</li>
-                    <li class="mb-2">Frequently Asked Questions</li>
+                    <li class="mb-2">
+                        <a href="<?= htmlspecialchars($footer_base_url) ?>modules/auth/profile.php"
+                           class="text-white-50 text-decoration-none">
+                            My Account
+                        </a>
+                    </li>
+
+                    <li class="mb-2">
+                        <a href="<?= htmlspecialchars($footer_base_url) ?>modules/cart/index.php"
+                           class="text-white-50 text-decoration-none">
+                            Shopping Cart
+                        </a>
+                    </li>
+
+                    <li class="mb-2">
+                        <a href="<?= htmlspecialchars($footer_about_url) ?>#delivery"
+                           class="text-white-50 text-decoration-none">
+                            Nationwide &amp; Sarawak Delivery
+                        </a>
+                    </li>
+
+                    <li class="mb-2">
+                        <a href="<?= htmlspecialchars($footer_about_url) ?>#artisans"
+                           class="text-white-50 text-decoration-none">
+                            Verified Local Artisans
+                        </a>
+                    </li>
 
                 </ul>
 
@@ -67,13 +128,19 @@
 
                 <h6 class="fw-bold mb-3">Contact Us</h6>
 
-                <p class="small text-white-50">
+                <p class="small text-white-50 mb-2">
                     <i class="bi bi-geo-alt me-2"></i>
-                    Sarawak, Malaysia
+                    Kuching, Sarawak, Malaysia
                 </p>
 
-                <p class="small text-white-50">
-                    Contact details coming soon.
+                <p class="small text-white-50 mb-2">
+                    <i class="bi bi-envelope me-2"></i>
+                    support@sarawakmart.my
+                </p>
+
+                <p class="small text-white-50 mb-0">
+                    <i class="bi bi-clock me-2"></i>
+                    Mon–Fri, 9:00 AM – 6:00 PM (MYT)
                 </p>
 
             </div>
@@ -86,7 +153,7 @@
         <div class="text-center small text-white-50">
 
             <p class="mb-1">
-                &copy; <?php echo date("Y"); ?> SarawakMart.
+                &copy; <?= date("Y") ?> SarawakMart.
                 All Rights Reserved.
             </p>
 
@@ -101,21 +168,16 @@
 </footer>
 
 <!-- Bootstrap JavaScript -->
-
-<script src="<?= $base_url ?>assets/vendor/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="<?= htmlspecialchars($footer_base_url) ?>assets/vendor/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
 
 <?php if (!empty($module_js) && $module_js === 'dashboard.js'): ?>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 <?php endif; ?>
 
 <!-- Module Specific JavaScript -->
-
 <?php if (!empty($module_js)): ?>
-
-    <script src="<?php echo $base_url; ?>assets/js/<?php echo htmlspecialchars($module_js); ?>"></script>
-
+    <script src="<?= htmlspecialchars($footer_base_url) ?>assets/js/<?= htmlspecialchars($module_js) ?>"></script>
 <?php endif; ?>
-
 
 </body>
 </html>

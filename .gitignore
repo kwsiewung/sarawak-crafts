@@ -15,6 +15,8 @@ Thumbs.db
 
 # Private database backup
 /config/dbcopy.php
+SarawakMart-V0.1.zip.zip
+*.zip
 
 # Runtime product images and their write lock
 /assets/uploads/products/runtime/
