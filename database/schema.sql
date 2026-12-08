@@ -105,10 +105,14 @@ CREATE TABLE IF NOT EXISTS orders (
         'Processing',
         'Completed',
         'Cancelled',
-        'Failed'
+        'Failed',
+        'Shipped'
     ) NOT NULL,
 
     shipping_address VARCHAR(350) NOT NULL,
+    tracking_number VARCHAR(100) NULL,
+    admin_notes TEXT NULL,
+
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
         ON UPDATE CURRENT_TIMESTAMP,
