@@ -4,37 +4,48 @@ $page_title = "Product Details";
 $module_css = "catalog.css";
 $enable_catalog_search = true;
 
-require_once __DIR__ . "/../../config/db.php";
-require_once __DIR__ . "/../../includes/header.php";
+require_once __DIR__ . '/../auth/auth.php';
 
 // Validate product_id from URL
-$product_id = isset($_GET["product_id"]) && is_numeric($_GET["product_id"])
-    ? (int)$_GET["product_id"]
-    : 0;
+$is_admin_preview = isset($preview_product_id);
+if ($is_admin_preview) {
+    auth_require_role('admin');
+    header('Cache-Control: no-store');
+}
+$product_id = filter_var($preview_product_id ?? $_GET['product_id'] ?? null, FILTER_VALIDATE_INT, [
+    'options' => ['min_range' => 1, 'max_range' => 2147483647],
+]);
 
 $product = null;
 
 if ($product_id > 0) {
+    $pdo = auth_db();
+    $publication_filter = $is_admin_preview ? '' : ' AND p.is_available = 1';
     $stmt = $pdo->prepare("
         SELECT p.product_id, p.product_name, p.description, p.price,
                p.stock_quantity, p.image_path, p.is_available, c.category_name
         FROM products p
         JOIN categories c ON p.category_id = c.category_id
-        WHERE p.product_id = :product_id
+        WHERE p.product_id = :product_id $publication_filter
         LIMIT 1
     ");
     $stmt->execute([":product_id" => $product_id]);
     $product = $stmt->fetch(PDO::FETCH_ASSOC);
 }
 
+if (!$product) {
+    http_response_code(404);
+}
+require_once __DIR__ . "/../../includes/header.php";
+
 ?>
 
 <main class="container my-5">
 
     <div class="mb-4">
-        <a href="../../index.php" class="btn btn-outline-secondary btn-sm">
+        <a href="<?= auth_escape($base_url . ($is_admin_preview ? 'modules/admin_dashboard/products/index.php' : 'index.php')) ?>" class="btn btn-outline-secondary btn-sm">
             <i class="bi bi-arrow-left me-1"></i>
-            Back to Catalog
+            <?= $is_admin_preview ? 'Back to Products' : 'Back to Catalog' ?>
         </a>
     </div>
 
@@ -46,19 +57,21 @@ if ($product_id > 0) {
             <p class="text-muted">
                 The product you are looking for does not exist or may have been removed.
             </p>
-            <a href="../../index.php" class="btn btn-brand mt-2">
+            <a href="<?= auth_escape($base_url) ?>" class="btn btn-brand mt-2">
                 Return to Home
             </a>
         </div>
 
     <?php else: ?>
 
-        <?php if (!empty($_SESSION['cart_message'])): ?>
+        <?php if ($is_admin_preview): ?>
+            <p class="alert alert-info">Admin preview · <?= $product['is_available'] ? 'Published' : 'Unpublished' ?></p>
+        <?php elseif (!empty($_SESSION['cart_message'])): ?>
 
         <div class="alert alert-success">
 
             <?php
-            echo $_SESSION['cart_message'];
+            echo auth_escape($_SESSION['cart_message']);
             unset($_SESSION['cart_message']);
             ?>
 
@@ -82,7 +95,7 @@ if ($product_id > 0) {
 
 
         <?php
-            $is_out_of_stock = ($product["stock_quantity"] <= 0 || !$product["is_available"]);
+            $is_out_of_stock = $product["stock_quantity"] <= 0;
         ?>
 
         <div class="row g-5 align-items-start">
@@ -135,15 +148,13 @@ if ($product_id > 0) {
                 </div>
 
                 <!-- Add to Cart -->
-                <form action="../cart/add.php" method="POST" class="d-flex gap-3 align-items-center">
+                <?php if (!$is_admin_preview): ?>
+                <form action="<?= auth_escape($base_url) ?>modules/cart/add.php" method="POST" class="d-flex gap-3 align-items-center">
                     <input type="hidden"
                         name="product_id" 
                         value="<?php echo (int)$product["product_id"]; ?>">
                     
-                    <input type="hidden"
-                        name="return_to"
-                        value="../catalog/product_detail.php?product_id=<?php 
-                    echo (int)$product["product_id"]; ?>">
+                    <input type="hidden" name="csrf_token" value="<?= auth_escape(auth_csrf_token()) ?>">
 
                     <div style="width: 100px;">
                         <input type="number"
@@ -162,6 +173,7 @@ if ($product_id > 0) {
                         <?php echo $is_out_of_stock ? "Out of Stock" : "Add to Cart"; ?>
                     </button>
                 </form>
+                <?php endif; ?>
             </div>
 
         </div>

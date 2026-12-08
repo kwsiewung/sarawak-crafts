@@ -1,0 +1,151 @@
+.admin-portal {
+    --admin-sidebar-color: #272220;
+    --admin-sidebar-text: #f6f4ef;
+    background: #f6f4ef;
+}
+
+.admin-shell {
+    min-height: 100vh;
+}
+
+.admin-sidebar {
+    --bs-offcanvas-width: min(18rem, 90vw);
+    background-color: var(--admin-sidebar-color) !important;
+    color: var(--admin-sidebar-text);
+}
+
+.admin-sidebar .admin-sidebar-body {
+    display: block;
+    padding: 1.25rem 1rem;
+    overflow-y: auto;
+}
+
+.admin-brand {
+    display: inline-flex;
+    background: var(--white-color);
+    border-radius: var(--radius-sm);
+    padding: .55rem .7rem;
+}
+
+.admin-slogan {
+    margin: .7rem 0 1.65rem;
+    color: #d6ceca;
+    font-size: .75rem;
+}
+
+.admin-nav-heading {
+    color: #d6ceca;
+    font-size: .75rem;
+    font-weight: 700;
+    margin-bottom: .35rem;
+}
+
+.admin-nav-item {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    min-height: 2.55rem;
+    padding: .35rem .55rem;
+    border-radius: var(--radius-sm);
+    color: inherit;
+    font-size: .875rem;
+}
+
+.admin-nav-item[aria-current="page"] {
+    color: var(--white-color);
+    background: var(--primary-color);
+    font-weight: 700;
+}
+
+.admin-nav-pending {
+    color: #d6ceca;
+}
+
+.admin-nav-pending small {
+    margin-inline-start: auto;
+    font-size: .6875rem;
+}
+
+.admin-topbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .65rem;
+    padding: .75rem clamp(.75rem, 3vw, 2rem);
+    background: var(--white-color);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.admin-portal-title {
+    font-weight: 700;
+}
+
+.admin-topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: .45rem;
+    margin-inline-start: auto;
+}
+
+.admin-topbar-actions .dropdown-menu {
+    width: min(16rem, 80vw);
+}
+
+.admin-workspace {
+    min-width: 0;
+}
+
+.admin-content {
+    max-width: 100rem;
+    margin-inline: auto;
+    padding: clamp(.85rem, 3vw, 2rem);
+}
+
+.admin-product-form {
+    max-width: 56rem;
+}
+
+.admin-products-table {
+    min-width: 50rem;
+}
+
+.admin-product-thumb {
+    width: 2.75rem;
+    height: 2.75rem;
+    flex: 0 0 2.75rem;
+    border-radius: var(--radius-sm);
+    object-fit: cover;
+    background: var(--bg-color);
+}
+
+.admin-product-placeholder {
+    display: grid;
+    place-items: center;
+}
+
+.admin-sidebar a:focus-visible {
+    outline: 2px solid #ffe39a;
+    outline-offset: 3px;
+}
+
+.admin-skip-link:focus {
+    position: fixed;
+    z-index: 1100;
+    top: .5rem;
+    left: .5rem;
+    padding: .5rem .8rem;
+    background: var(--white-color);
+}
+
+@media (min-width: 992px) {
+    .admin-shell {
+        display: grid;
+        grid-template-columns: 14rem minmax(0, 1fr);
+    }
+
+    .admin-sidebar-body {
+        position: sticky;
+        top: 0;
+        max-height: 100vh;
+    }
+}

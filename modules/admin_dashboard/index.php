@@ -1,19 +1,17 @@
 <?php
 require_once __DIR__ . '/../auth/auth.php';
 
-auth_require_role('admin');
+$admin_user = auth_require_role('admin');
 
 $page_title = 'Admin Dashboard';
-$module_css = 'dashboard.css';
-$module_js = 'dashboard.js';
+$admin_section = 'Dashboard';
 $base_url = auth_base_url();
 
-require_once __DIR__ . '/../../includes/header.php';
+require __DIR__ . '/includes/layout_header.php';
 ?>
 
-<main class="container dashboard-page my-4">
+<div class="dashboard-page">
     <div class="dashboard-heading mb-4">
-        <p class="dashboard-eyebrow mb-1">Administration</p>
         <h1 class="h2 mb-0">Admin Dashboard</h1>
     </div>
 
@@ -52,32 +50,32 @@ require_once __DIR__ . '/../../includes/header.php';
     </div>
     <div id="dashboardLoading" class="dashboard-loading mb-3" role="status">Loading dashboard data...</div>
 
-    <section class="row g-3 mb-4" aria-label="Dashboard summary">
-        <div class="col-6 col-lg">
+    <section class="row row-cols-2 row-cols-md-3 row-cols-xxl-5 g-3 mb-4" aria-label="Dashboard summary">
+        <div class="col">
             <article class="summary-card site-card h-100">
                 <i class="bi bi-cash-stack summary-icon" aria-hidden="true"></i>
                 <p>Total Sales</p><strong id="totalSales">--</strong>
             </article>
         </div>
-        <div class="col-6 col-lg">
+        <div class="col">
             <article class="summary-card site-card h-100">
                 <i class="bi bi-receipt summary-icon" aria-hidden="true"></i>
                 <p>Total Transactions</p><strong id="totalTransactions">--</strong>
             </article>
         </div>
-        <div class="col-6 col-lg">
+        <div class="col">
             <article class="summary-card site-card h-100">
                 <i class="bi bi-person-check summary-icon" aria-hidden="true"></i>
                 <p>Registered Members</p><strong id="totalMembers">--</strong>
             </article>
         </div>
-        <div class="col-6 col-lg">
+        <div class="col">
             <article class="summary-card site-card h-100">
                 <i class="bi bi-box-seam summary-icon" aria-hidden="true"></i>
                 <p>Available Products</p><strong id="totalProducts">--</strong>
             </article>
         </div>
-        <div class="col-12 col-lg">
+        <div class="col">
             <article class="summary-card site-card h-100">
                 <i class="bi bi-exclamation-triangle summary-icon" aria-hidden="true"></i>
                 <p>Low-Stock Products (10 or fewer)</p><strong id="lowStockProducts">--</strong>
@@ -86,7 +84,7 @@ require_once __DIR__ . '/../../includes/header.php';
     </section>
 
     <section class="row g-4">
-        <div class="col-lg-6">
+        <div class="col-xl-6">
             <article class="chart-card site-card p-3 h-100">
                 <h2 class="h5">Sales by Category</h2>
                 <div class="chart-wrap">
@@ -95,7 +93,7 @@ require_once __DIR__ . '/../../includes/header.php';
                 </div>
             </article>
         </div>
-        <div class="col-lg-6">
+        <div class="col-xl-6">
             <article class="chart-card site-card p-3 h-100">
                 <h2 class="h5">Sales Over Time</h2>
                 <div class="chart-wrap">
@@ -114,7 +112,7 @@ require_once __DIR__ . '/../../includes/header.php';
             </article>
         </div>
     </section>
-</main>
+</div>
 
 <script>
     window.dashboardDataEndpoint = <?php
@@ -125,4 +123,6 @@ require_once __DIR__ . '/../../includes/header.php';
     ?>;
 </script>
 
-<?php require_once __DIR__ . '/../../includes/footer.php'; ?>
+<script src="<?= auth_escape($base_url) ?>assets/vendor/chart.js/dist/chart.umd.js" defer></script>
+<script src="<?= auth_escape($base_url) ?>assets/js/dashboard.js" defer></script>
+<?php require __DIR__ . '/includes/layout_footer.php'; ?>
