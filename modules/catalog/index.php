@@ -2,11 +2,7 @@
 
 $page_title = "Shop";
 $module_css = "catalog.css";
-<<<<<<< Updated upstream
-$module_js = "catalog.js";
-=======
 $enable_catalog_search = false;
->>>>>>> Stashed changes
 
 require_once __DIR__ . "/../../config/db.php";
 require_once __DIR__ . "/../../includes/header.php";
@@ -38,17 +34,14 @@ $page = isset($_GET["page"]) && is_numeric($_GET["page"]) && (int)$_GET["page"] 
 $per_page = 8;
 $offset = ($page - 1) * $per_page;
 
-<<<<<<< Updated upstream
-// Build dynamic WHERE conditions safely
-$conditions = [];
-=======
 $conditions = ['p.is_available = 1'];
->>>>>>> Stashed changes
 $params = [];
 
 if ($search !== "") {
-    $conditions[] = "(p.product_name LIKE :search OR p.description LIKE :search)";
-    $params[":search"] = "%" . $search . "%";
+    $conditions[] = "(p.product_name LIKE :search_name OR p.description LIKE :search_description)";
+    $keyword = "%" . $search . "%";
+    $params[":search_name"] = $keyword;
+    $params[":search_description"] = $keyword;
 }
 
 if ($category_id > 0) {
@@ -251,12 +244,7 @@ $categories_page_url = $base_url . "modules/catalog/categories.php";
                                 <?php if ($is_out_of_stock): ?>
                                     <span class="badge bg-secondary mb-2">Out of Stock</span>
                                 <?php endif; ?>
-<<<<<<< Updated upstream
-
-                                <a href="modules/catalog/product_detail.php?product_id=<?php echo (int)$product["product_id"]; ?>"
-=======
                                 <a href="<?= htmlspecialchars($base_url) ?>modules/catalog/product_detail.php?product_id=<?= (int)$product["product_id"] ?>"
->>>>>>> Stashed changes
                                    class="btn btn-brand w-100">
                                     View Product
                                 </a>
@@ -341,8 +329,4 @@ document.addEventListener("DOMContentLoaded", function () {
 
 <?php
 require_once __DIR__ . "/../../includes/footer.php";
-<<<<<<< Updated upstream
-
-=======
->>>>>>> Stashed changes
 ?>

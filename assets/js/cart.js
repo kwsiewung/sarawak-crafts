@@ -117,6 +117,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
         updateNavbarCart(data.total_quantity);
 
+        const hasUnavailable = Number(data.unavailable_count) > 0;
+        document.querySelector('#cart-checkout-link')?.classList.toggle('d-none', hasUnavailable);
+        const warning = document.querySelector('#cart-unavailable-warning');
+        if (warning) {
+            warning.hidden = !hasUnavailable;
+        }
+
     }
 
 
@@ -161,15 +168,18 @@ document.addEventListener("DOMContentLoaded", function () {
                     },
 
                     body: formData
-                })
-                .then(response => response.json())
-                .then(data => {
-                    console.log(data);
+                }
+            );
 
-                    if (data.success)
-                    {
-                        location.reload();
-                    }
+            if (!response.ok) {
+                throw new Error("Request failed");
+            }
+
+            const data = await response.json();
+
+            console.log("Cart response:", data);
+
+            if (!data.success) {
 
                 showMessage(
                     card,
@@ -219,25 +229,6 @@ document.addEventListener("DOMContentLoaded", function () {
             }
 
         } catch (error) {
-=======
-                    else
-                    {
-                        const card =
-                            button.closest('.cart-item-card');
-
-                        const messageBox =
-                            card.querySelector('.item-message');
-
-                        messageBox.innerHTML = `
-                            <div class="alert alert-warning mt-2">
-                                ${data.message}
-                            </div>
-                        `;
-
-                        setTimeout(() => {
-                            messageBox.innerHTML = '';
-                        }, 3000);
-                    }
 
             console.error("Cart request error:", error);
 

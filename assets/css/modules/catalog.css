@@ -95,6 +95,24 @@
     margin-bottom: 30px;
 }
 
+.catalog-hero .btn-accent {
+    color: var(--dark-color);
+    background-color: #FFE39A;
+    border-color: #FFE39A;
+}
+
+.catalog-hero .btn-accent:hover {
+    color: var(--dark-color);
+    background-color: #FFF0C4;
+    border-color: #FFF0C4;
+}
+
+.catalog-hero .btn-accent:focus-visible {
+    outline: 3px solid var(--white-color);
+    outline-offset: 3px;
+    box-shadow: none;
+}
+
 .hero-visual {
     min-height: 250px;
     display: flex;
@@ -331,6 +349,10 @@
 
     .catalog-hero {
         padding: 50px 35px;
+    }
+
+    .catalog-hero .btn-accent {
+        margin-bottom: 16px;
     }
 
     .hero-visual {

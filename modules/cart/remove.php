@@ -1,10 +1,13 @@
 <?php
 
 require_once '../../config/db.php';
+require_once __DIR__ . '/../auth/auth.php';
+
 // Detect AJAX request
 $is_ajax = strtolower(
     $_SERVER['HTTP_X_REQUESTED_WITH'] ?? ''
 ) === 'xmlhttprequest';
+
 
 // Return JSON or redirect
 function remove_response($data, $is_ajax)
@@ -12,6 +15,7 @@ function remove_response($data, $is_ajax)
     if ($is_ajax)
     {
         header('Content-Type: application/json');
+
         echo json_encode($data);
     }
     else
@@ -21,6 +25,7 @@ function remove_response($data, $is_ajax)
 
     exit();
 }
+
 
 // Check logged-in user
 $user = auth_current_user();
@@ -36,10 +41,12 @@ if ($user === null)
     }
 
     auth_redirect('modules/auth/login.php?next=checkout');
+
     exit();
 }
 
 $user_id = (int) $user['user_id'];
+
 
 // Validate request
 if ($_SERVER['REQUEST_METHOD'] !== 'POST')
@@ -49,6 +56,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST')
         'message' => 'Invalid request method'
     ], $is_ajax);
 }
+
 
 // Validate cart item ID
 $cart_item_id = filter_var(
@@ -65,17 +73,21 @@ if (!$cart_item_id)
     ], $is_ajax);
 }
 
+
 try
 {
-    // Start database transaction
     $pdo->beginTransaction();
 
-    // Remove only items belonging to the current user
+
+    // Remove item belonging to the current user
     $stmt = $pdo->prepare("
         DELETE cart_items
+
         FROM cart_items
+
         INNER JOIN carts
             ON cart_items.cart_id = carts.cart_id
+
         WHERE cart_items.cart_item_id = ?
         AND carts.user_id = ?
     ");
@@ -85,7 +97,8 @@ try
         $user_id
     ]);
 
-    // Check whether an item was removed
+
+    // Check whether the item was removed
     if ($stmt->rowCount() === 0)
     {
         $pdo->rollBack();
@@ -96,19 +109,26 @@ try
         ], $is_ajax);
     }
 
-    // Get updated cart summary
+
+    // Calculate updated cart summary
     $stmt = $pdo->prepare("
         SELECT
+
             COUNT(cart_items.cart_item_id)
                 AS total_products,
 
-            COALESCE(SUM(cart_items.quantity), 0)
-                AS total_quantity,
+            COALESCE(
+                SUM(cart_items.quantity),
+                0
+            ) AS total_quantity,
 
             COALESCE(
-                SUM(products.price * cart_items.quantity),
+                SUM(
+                    CASE WHEN products.is_available = 1 THEN products.price * cart_items.quantity ELSE 0 END
+                ),
                 0
-            ) AS cart_total
+            ) AS cart_total,
+            COALESCE(SUM(products.is_available <> 1), 0) AS unavailable_count
 
         FROM cart_items
 
@@ -121,19 +141,26 @@ try
         WHERE carts.user_id = ?
     ");
 
-    $stmt->execute([$user_id]);
+    $stmt->execute([
+        $user_id
+    ]);
 
     $summary = $stmt->fetch(PDO::FETCH_ASSOC);
 
-    // Save database changes
+
+    // Commit database changes
     $pdo->commit();
+
 
     // Return updated cart information
     remove_response([
+
         'success' => true,
+
         'message' => 'Product removed successfully',
 
         'cart_item_id' => $cart_item_id,
+
         'removed' => true,
 
         'total_products' =>
@@ -142,6 +169,7 @@ try
         'total_quantity' =>
             (int) $summary['total_quantity'],
 
+        'unavailable_count' => (int) $summary['unavailable_count'],
         'cart_total' =>
             (float) $summary['cart_total']
 

@@ -15,7 +15,7 @@ if (!empty($base_url) && rtrim($base_url, "/") !== "") {
 
 $footer_home_url = $home_url ?? ($footer_base_url . "index.php");
 $footer_shop_url = $shop_url ?? ($footer_base_url . "modules/catalog/index.php");
-$footer_categories_url = $categories_url ?? ($footer_base_url . "modules/catalog/index.php#categories");
+$footer_categories_url = $categories_url ?? ($footer_base_url . "modules/catalog/categories.php");
 $footer_about_url = $about_url ?? ($footer_base_url . "about.php");
 ?>
 
@@ -168,12 +168,7 @@ $footer_about_url = $about_url ?? ($footer_base_url . "about.php");
 </footer>
 
 <!-- Bootstrap JavaScript -->
-<<<<<<< Updated upstream
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-=======
 <script src="<?= htmlspecialchars($footer_base_url) ?>assets/vendor/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
->>>>>>> Stashed changes
 
 <?php if (!empty($module_js) && $module_js === 'dashboard.js'): ?>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>

@@ -1,4 +1,3 @@
-
 <?php
 
 $page_title = "My Cart";
@@ -28,6 +27,7 @@ $stmt = $pdo->prepare("
         products.image_path,
         products.price,
         products.stock_quantity,
+        products.is_available,
         cart_items.quantity
     FROM cart_items
     JOIN carts
@@ -45,9 +45,14 @@ $cart_items = $stmt->fetchAll(PDO::FETCH_ASSOC);
 $total = 0;
 $total_quantity = 0;
 $product_count = count($cart_items);
+$unavailable_count = 0;
 
 foreach ($cart_items as $item) {
-    $total += $item['price'] * $item['quantity'];
+    if ((int) $item['is_available']) {
+        $total += $item['price'] * $item['quantity'];
+    } else {
+        $unavailable_count++;
+    }
     $total_quantity += (int) $item['quantity'];
 }
 
@@ -56,7 +61,8 @@ $shop_page_url = $base_url . "modules/catalog/index.php";
 
 <main class="container my-5">
 
-<?php foreach($cart_items as $item): ?>
+    <!-- Cart Header -->
+    <div class="cart-header">
 
         <h1>My Cart</h1>
 
@@ -67,6 +73,10 @@ $shop_page_url = $base_url . "modules/catalog/index.php";
     </div>
 
     <div id="cart-message"></div>
+    <?php if (!empty($_SESSION['cart_message'])): ?>
+        <p class="alert alert-warning" role="status"><?= auth_escape($_SESSION['cart_message']) ?></p>
+        <?php unset($_SESSION['cart_message']); ?>
+    <?php endif; ?>
 
     <?php if (empty($cart_items)): ?>
 
@@ -147,7 +157,9 @@ $shop_page_url = $base_url . "modules/catalog/index.php";
 
                             <div class="cart-product-stock">
 
-                                <?php if ($item['stock_quantity'] > 0): ?>
+                                <?php if (!(int) $item['is_available']): ?>
+                                    <span class="text-danger">No longer available for purchase</span>
+                                <?php elseif ($item['stock_quantity'] > 0): ?>
 
                                     <i class="bi bi-check-circle"></i>
                                     <?= (int) $item['stock_quantity'] ?> in stock
@@ -193,6 +205,7 @@ $shop_page_url = $base_url . "modules/catalog/index.php";
                                         name="action"
                                         value="increase"
                                         aria-label="Increase quantity"
+                                        <?= (int) $item['is_available'] ? '' : 'disabled' ?>
                                     >
                                         <i class="bi bi-plus"></i>
                                     </button>
@@ -239,9 +252,6 @@ $shop_page_url = $base_url . "modules/catalog/index.php";
                                     RM <?= number_format($subtotal, 2) ?>
                                 </strong>
 
-<script src="../../assets/js/cart.js"></script>
-</body>
-</html>
                             </div>
 
                         </div>
@@ -324,8 +334,11 @@ $shop_page_url = $base_url . "modules/catalog/index.php";
                         <!-- Checkout Button -->
                         <div class="cart-actions">
 
-                            <a href="../checkout/index.php"
-                               class="btn btn-brand w-100">
+                            <p id="cart-unavailable-warning" class="text-danger mb-2" role="status" <?= $unavailable_count ? '' : 'hidden' ?>>
+                                Remove unavailable products before proceeding to checkout.
+                            </p>
+                            <a id="cart-checkout-link" href="../checkout/index.php"
+                               class="btn btn-brand w-100 <?= $unavailable_count ? 'd-none' : '' ?>">
 
                                 Proceed to Checkout
                                 <i class="bi bi-arrow-right ms-2"></i>
@@ -344,12 +357,13 @@ $shop_page_url = $base_url . "modules/catalog/index.php";
 
     <?php endif; ?>
 
+
     <!-- Remove Product Confirmation Modal -->
     <div class="modal fade"
-            id="removeCartModal"
-            tabindex="-1"
-            aria-labelledby="removeCartModalTitle"
-            aria-hidden="true">
+         id="removeCartModal"
+         tabindex="-1"
+         aria-labelledby="removeCartModalTitle"
+         aria-hidden="true">
 
         <div class="modal-dialog modal-dialog-centered">
 
@@ -417,9 +431,4 @@ $shop_page_url = $base_url . "modules/catalog/index.php";
 
 <?php
 require_once '../../includes/footer.php';
-<<<<<<< Updated upstream
 ?>
-
-=======
-?>
->>>>>>> Stashed changes
