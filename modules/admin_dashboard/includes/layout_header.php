@@ -14,12 +14,12 @@ $admin_navigation = [
         'Products' => ['box-seam', $admin_base_url . 'modules/admin_dashboard/products/index.php'],
         'Categories' => ['tags', $admin_base_url . 'modules/admin_dashboard/categories/index.php'],
         'Inventory' => ['boxes', $admin_base_url . 'modules/admin_dashboard/inventory/index.php'],
-        'Media' => ['images', null],
+        'Media' => ['images', $admin_base_url . 'modules/admin_dashboard/media/index.php'],
     ],
     'Business Management' => [
         'Orders' => ['receipt', $admin_base_url . 'modules/admin_dashboard/orders/index.php'],
         'Members' => ['people', $admin_base_url . 'modules/admin_dashboard/members/index.php'],
-        'Reports' => ['bar-chart', null],
+        'Reports' => ['bar-chart', $admin_base_url . 'modules/admin_dashboard/reports/index.php'],
     ],
 ];
 ?>
@@ -55,10 +55,10 @@ $admin_navigation = [
                     <?php foreach ($admin_navigation as $admin_group => $admin_items): ?>
                         <p class="admin-nav-heading"><?= auth_escape($admin_group) ?></p>
                         <ul class="list-unstyled mb-4">
-                            <?php foreach ($admin_items as $admin_label => [$admin_icon, $admin_url]): ?>
+                            <?php foreach ($admin_items as $admin_label => [$admin_icon, $admin_nav_url]): ?>
                                 <li>
-                                    <?php if ($admin_url !== null): ?>
-                                        <a class="admin-nav-item" href="<?= $admin_url ?>"
+                                    <?php if ($admin_nav_url !== null): ?>
+                                        <a class="admin-nav-item" href="<?= $admin_nav_url ?>"
                                            <?= $admin_label === $admin_section ? 'aria-current="page"' : '' ?>>
                                             <i class="bi bi-<?= auth_escape($admin_icon) ?>" aria-hidden="true"></i>
                                             <?= auth_escape($admin_label) ?>

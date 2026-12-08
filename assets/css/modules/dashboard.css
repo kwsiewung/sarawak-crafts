@@ -2,14 +2,6 @@
     min-width: 0;
 }
 
-.dashboard-eyebrow {
-    color: var(--primary-color);
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-}
-
 .dashboard-filter {
     border: 1px solid var(--border-color);
 }
@@ -20,8 +12,7 @@
 }
 
 .summary-card {
-    min-height: 135px;
-    padding: 18px;
+    padding: 14px 18px;
 }
 
 .summary-card p {
@@ -33,6 +24,14 @@
 .summary-card strong {
     color: var(--dark-color);
     font-size: clamp(20px, 3vw, 28px);
+}
+
+.summary-card a {
+    color: var(--dark-color);
+}
+
+.summary-card a:hover {
+    color: var(--primary-color);
 }
 
 .summary-icon {
@@ -53,11 +52,11 @@
 
 .chart-wrap {
     position: relative;
-    min-height: 280px;
+    height: 265px;
 }
 
 .chart-wrap-wide {
-    min-height: 300px;
+    height: 285px;
     max-width: 620px;
     margin: 0 auto;
 }
@@ -72,11 +71,10 @@
 
 @media (max-width: 575.98px) {
     .summary-card {
-        min-height: 120px;
         padding: 14px;
     }
 
     .chart-wrap {
-        min-height: 240px;
+        height: 230px;
     }
 }

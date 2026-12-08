@@ -47,8 +47,13 @@
             <?php if ($values['image_path'] !== ''): ?>
                 <img class="admin-product-thumb d-block mb-2" src="<?= $escape($base_url . 'assets/' . $values['image_path']) ?>" alt="Current product image">
             <?php endif; ?>
-            <input class="form-control" id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="product-image-help">
-            <p class="form-text mb-0" id="product-image-help">Optional. JPEG, PNG, or WebP, up to 5 MB or the server limit.</p>
+            <input class="form-control" id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp"
+                   aria-describedby="product-image-help" data-product-image-input>
+            <p class="form-text mb-0" id="product-image-help">Optional. JPEG, PNG, or WebP, up to <?= number_format(product_image_upload_limit()) ?> bytes.</p>
+            <figure class="mt-3 mb-0" data-product-image-preview hidden>
+                <img class="admin-media-preview" alt="Selected image">
+                <figcaption class="form-text">Preview of the selected image</figcaption>
+            </figure>
         </div>
         <div class="col-12 d-flex flex-wrap gap-2">
             <button class="btn btn-brand" type="submit">Save Product</button>
@@ -56,3 +61,4 @@
         </div>
     </div>
 </form>
+<script src="<?= $escape($base_url) ?>assets/js/product-image-preview.js" defer></script>
