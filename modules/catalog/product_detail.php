@@ -2,7 +2,7 @@
 
 $page_title = "Product Details";
 $module_css = "catalog.css";
-$module_js = "catalog.js";
+$enable_catalog_search = true;
 
 require_once __DIR__ . "/../../config/db.php";
 require_once __DIR__ . "/../../includes/header.php";

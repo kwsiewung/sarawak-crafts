@@ -51,11 +51,11 @@ if ($account_user !== null) {
           href="<?= $base_url ?>assets/images/brand/hornbill.png">
 
     <!-- Bootstrap 5 CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    <link href="<?= $base_url ?>assets/vendor/bootstrap/dist/css/bootstrap.min.css"
           rel="stylesheet">
 
     <!-- Bootstrap Icons -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    <link href="<?= $base_url ?>assets/vendor/bootstrap-icons/font/bootstrap-icons.min.css"
           rel="stylesheet">
 
     <!-- SarawakMart Global CSS -->
@@ -177,7 +177,7 @@ if ($account_user !== null) {
                         placeholder="Search products..."
                         aria-label="Search products"
                         autocomplete="off"
-                        <?= empty($module_js) ? "disabled" : "" ?>
+                        <?= empty($enable_catalog_search) && empty($module_js) ? "disabled" : "" ?>
                     >
 
                     <button
@@ -185,7 +185,7 @@ if ($account_user !== null) {
                         type="submit"
                         aria-label="Search"
                         style="min-width: 42px;"
-                        <?= empty($module_js) ? "disabled" : "" ?>
+                        <?= empty($enable_catalog_search) && empty($module_js) ? "disabled" : "" ?>
                     >
 
                         <i class="bi bi-search"></i>

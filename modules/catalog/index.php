@@ -2,7 +2,7 @@
 
 $page_title = "Home";
 $module_css = "catalog.css";
-$module_js = "catalog.js";
+$enable_catalog_search = true;
 
 require_once __DIR__ . "/../../config/db.php";
 require_once __DIR__ . "/../../includes/header.php";
@@ -40,8 +40,10 @@ $conditions = [];
 $params = [];
 
 if ($search !== "") {
-    $conditions[] = "(p.product_name LIKE :search OR p.description LIKE :search)";
-    $params[":search"] = "%" . $search . "%";
+    $conditions[] = "(p.product_name LIKE :search_name OR p.description LIKE :search_description)";
+    $keyword = "%" . $search . "%";
+    $params[":search_name"] = $keyword;
+    $params[":search_description"] = $keyword;
 }
 
 if ($category_id > 0) {
@@ -381,7 +383,7 @@ function buildPageUrl($target_page) {
                                     <span class="badge bg-secondary mb-2">Out of Stock</span>
                                 <?php endif; ?>
 
-                                <a href="modules/catalog/product_detail.php?product_id=<?php echo (int)$product["product_id"]; ?>"
+                                <a href="<?php echo htmlspecialchars($base_url); ?>modules/catalog/product_detail.php?product_id=<?php echo (int)$product["product_id"]; ?>"
                                    class="btn btn-brand w-100">
                                     View Product
                                 </a>
