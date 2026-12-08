@@ -138,7 +138,7 @@
             labels: items.map(function (item) { return item.status; }),
             datasets: [{
                 data: items.map(function (item) { return item.count; }),
-                backgroundColor: ['#C99700', '#8B1E1E', '#A83C30', '#4D7C5A', '#6B7280', '#B45309']
+                backgroundColor: ['#C99700', '#8B1E1E', '#A83C30', '#4D7C5A', '#6B7280', '#B45309', '#42586D']
             }]
         };
         if (statusChart) {
@@ -157,28 +157,99 @@
         });
     }
 
-    function renderDashboard(data) {
+    function dashboardUrl(path) {
+        return new URL(path, new URL(window.dashboardDataEndpoint, window.location.href));
+    }
+
+    function renderTable(id, rows, cells) {
+        const body = document.getElementById(id);
+        body.replaceChildren();
+        body.closest('.table-responsive').hidden = rows.length === 0;
+        document.getElementById(id + '-empty').hidden = rows.length !== 0;
+        rows.forEach(function (item) {
+            const row = document.createElement('tr');
+            cells(item).forEach(function (value, index) {
+                const cell = document.createElement(index === 0 ? 'th' : 'td');
+                if (index === 0) {
+                    cell.scope = 'row';
+                    const link = document.createElement('a');
+                    link.textContent = value.label;
+                    link.href = dashboardUrl(value.path);
+                    cell.append(link);
+                } else {
+                    cell.textContent = value;
+                }
+                row.append(cell);
+            });
+            body.append(row);
+        });
+    }
+
+    function updateFilterLinks(parameters) {
+        const start = parameters.get('start_date');
+        const end = parameters.get('end_date');
+        const status = parameters.get('order_status');
+        document.querySelectorAll('[data-dashboard-link]').forEach(function (link) {
+            const kind = link.dataset.dashboardLink;
+            const target = dashboardUrl(kind === 'sales' ? 'reports/index.php?report=sales' : 'orders/index.php');
+            if (start) {
+                target.searchParams.set(kind === 'sales' ? 'start_date' : 'from', start);
+            }
+            if (end) {
+                target.searchParams.set(kind === 'sales' ? 'end_date' : 'to', end);
+            }
+            const orderStatus = { completed: 'Completed', pending: 'Pending Payment', orders: status }[kind];
+            if (orderStatus) {
+                target.searchParams.set('status', orderStatus);
+            }
+            link.href = target;
+        });
+    }
+
+    function renderDashboard(data, parameters) {
+        const counts = {
+            totalTransactions: 'total_transactions',
+            totalOrders: 'total_orders',
+            pendingOrders: 'pending_orders',
+            totalMembers: 'total_members',
+            totalProducts: 'total_products',
+            totalCategories: 'total_categories',
+            lowStockProducts: 'low_stock_products',
+            outOfStockProducts: 'out_of_stock_products'
+        };
         document.getElementById('totalSales').textContent = formatCurrency(data.total_sales);
-        document.getElementById('totalTransactions').textContent =
-            Number(data.total_transactions || 0).toLocaleString('en-MY');
-        document.getElementById('totalMembers').textContent =
-            Number(data.total_members || 0).toLocaleString('en-MY');
-        document.getElementById('totalProducts').textContent =
-            Number(data.total_products || 0).toLocaleString('en-MY');
-        document.getElementById('lowStockProducts').textContent =
-            Number(data.low_stock_products || 0).toLocaleString('en-MY');
-        renderCategoryChart(data.sales_by_category || []);
-        renderTimeChart(data.sales_over_time || []);
-        renderStatusChart(data.order_status_distribution || []);
+        Object.entries(counts).forEach(function ([id, key]) {
+            document.getElementById(id).textContent = Number(data[key] || 0).toLocaleString('en-MY');
+        });
+        updateFilterLinks(parameters);
+
+        renderTable('recent-orders', data.recent_orders, function (row) {
+            return [{ label: row.order_number, path: 'orders/detail.php?id=' + Number(row.order_id) },
+                row.created_at, row.order_status, formatCurrency(row.total_amount)];
+        });
+        renderTable('best-sellers', data.best_sellers, function (row) {
+            return [{ label: row.name, path: 'products/index.php?mode=edit&id=' + Number(row.id) },
+                row.units, formatCurrency(row.revenue)];
+        });
+        const stockCells = function (row) {
+            return [{ label: row.product_name, path: 'inventory/index.php?id=' + Number(row.product_id) }, row.stock_quantity];
+        };
+        renderTable('low-stock', data.low_stock_alerts, stockCells);
+        renderTable('out-of-stock', data.out_of_stock_alerts, stockCells);
+
+        if (typeof Chart !== 'undefined') {
+            renderCategoryChart(data.sales_by_category || []);
+            renderTimeChart(data.sales_over_time || []);
+            renderStatusChart(data.order_status_distribution || []);
+        } else {
+            [['categoryChart', 'categoryEmpty'], ['timeChart', 'timeEmpty'], ['statusChart', 'statusEmpty']].forEach(function ([canvas, empty]) {
+                document.getElementById(empty).textContent = 'Chart unavailable. View the report for the underlying figures.';
+                setChartState(canvas, empty, true);
+            });
+        }
     }
 
     async function loadDashboard() {
-        if (typeof Chart === 'undefined') {
-            showError('The chart library did not load. Check your connection and retry.');
-            setLoading(false);
-            return;
-        }
-
         if (activeRequest) {
             activeRequest.abort();
         }
@@ -197,7 +268,7 @@
             if (!response.ok || !payload.success) {
                 throw new Error(payload.message || 'Unable to load dashboard data.');
             }
-            renderDashboard(payload.data);
+            renderDashboard(payload.data, parameters);
         } catch (error) {
             if (error.name !== 'AbortError') {
                 showError(error.message || 'Unable to load dashboard data.');

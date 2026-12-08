@@ -131,6 +131,24 @@
     place-items: center;
 }
 
+.admin-media-thumb,
+.admin-media-preview {
+    display: block;
+    width: 100%;
+    border-radius: var(--radius-sm);
+    background: var(--bg-color);
+    object-fit: contain;
+}
+
+.admin-media-thumb {
+    height: 9rem;
+}
+
+.admin-media-preview {
+    max-width: 18rem;
+    max-height: 12rem;
+}
+
 .admin-sidebar a:focus-visible {
     outline: 2px solid #ffe39a;
     outline-offset: 3px;

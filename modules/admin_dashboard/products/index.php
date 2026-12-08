@@ -79,7 +79,11 @@ if ($is_post) {
 
         if (!$errors) {
             $new_image = null;
+            $image_lock = null;
             try {
+                if (isset($_FILES['image']) && ($_FILES['image']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+                    $image_lock = lock_product_images();
+                }
                 $new_image = store_product_image($_FILES['image'] ?? null);
                 $fields = [
                     $values['category_id'], $values['product_name'], $values['description'],
@@ -110,7 +114,6 @@ if ($is_post) {
                     $pdo->commit();
                 }
                 $_SESSION['admin_product_notice'] = $mode === 'add' ? 'Product added.' : 'Product updated.';
-                auth_redirect($products_path);
             } catch (DomainException | PDOException $error) {
                 if ($pdo->inTransaction()) {
                     $pdo->rollBack();
@@ -122,6 +125,13 @@ if ($is_post) {
                 $errors[] = $error instanceof DomainException
                     ? $error->getMessage()
                     : 'The product could not be saved. Check the category and try again.';
+            } finally {
+                if ($image_lock !== null) {
+                    fclose($image_lock);
+                }
+            }
+            if (!$errors) {
+                auth_redirect($products_path);
             }
         }
     } elseif ($action === 'publication') {

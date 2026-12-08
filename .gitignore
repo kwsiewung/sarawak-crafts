@@ -15,3 +15,6 @@ Thumbs.db
 
 # Private database backup
 /config/dbcopy.php
+
+# Runtime product images and their write lock
+/assets/uploads/products/runtime/
