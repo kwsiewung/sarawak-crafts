@@ -2,6 +2,8 @@
 
 require_once __DIR__ . '/../../auth/auth.php';
 $admin_user = auth_require_role('admin');
+require_once __DIR__ . '/../includes/audit.php';
+$actor = (int) $admin_user['user_id'];
 require_once __DIR__ . '/../includes/order_workflow.php';
 require_once __DIR__ . '/../../notifications/data.php';
 require_once __DIR__ . '/../../checkout/place_order.php';
@@ -61,6 +63,14 @@ if ($is_post) {
             $tracking_number = $tracking === '' ? null : $tracking;
             $pdo->prepare('UPDATE orders SET tracking_number = ?, admin_notes = ? WHERE order_id = ?')
                 ->execute([$tracking_number, $notes === '' ? null : $notes, $id]);
+            admin_audit_fields($pdo, $actor, 'ORDER_DETAILS_CHANGE', 'orders', $id, $locked,
+                ['tracking_number' => $tracking_number]);
+            // Record the edit without copying private staff notes into the log.
+            if ((string) $locked['admin_notes'] !== $notes) {
+                admin_audit($pdo, $actor, 'ORDER_DETAILS_CHANGE', 'orders', $id,
+                    (string) $locked['admin_notes'] === '' ? 'Notes empty' : 'Notes present',
+                    $notes === '' ? 'Notes cleared' : 'Notes updated');
+            }
             if ($tracking_number !== null && $tracking_number !== $locked['tracking_number']
                 && in_array($locked['order_status'], ['Shipped', 'Completed'], true)) {
                 notification_record($pdo, (int) $locked['user_id'], $id, 'Tracking');
@@ -97,9 +107,7 @@ if ($is_post) {
             $pdo->prepare('UPDATE orders SET order_status = ? WHERE order_id = ?')->execute([$new_status, $id]);
             // Notify the buyer, then log the admin who made the change.
             notification_record($pdo, (int) $locked['user_id'], $id, $new_status);
-            $pdo->prepare("INSERT INTO audit_logs (admin_id, action_type, target_table, target_id, old_value, new_value)
-                VALUES (?, 'ORDER_STATUS_CHANGE', 'orders', ?, ?, ?)")
-                ->execute([$admin_user['user_id'], $id, $old_status, $new_status]);
+            admin_audit($pdo, $actor, 'ORDER_STATUS_CHANGE', 'orders', $id, $old_status, $new_status);
             $message = $action === 'cancel' ? 'Order cancelled.' : 'Order status updated.';
         } else {
             throw new DomainException('Unknown order action.');
