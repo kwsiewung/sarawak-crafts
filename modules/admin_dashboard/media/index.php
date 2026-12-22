@@ -2,6 +2,8 @@
 
 require_once __DIR__ . '/../../auth/auth.php';
 $admin_user = auth_require_role('admin');
+require_once __DIR__ . '/../includes/audit.php';
+$actor = (int) $admin_user['user_id'];
 require_once __DIR__ . '/../products/product_images.php';
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && empty($_POST)
@@ -45,6 +47,7 @@ if ($is_post) {
                 throw new DomainException('This product no longer exists. Choose another product.');
             }
             $pdo->prepare('UPDATE products SET image_path = ? WHERE product_id = ?')->execute([$new_image, $product_id]);
+            admin_audit($pdo, $actor, 'IMAGE_CHANGE', 'products', $product_id, $previous, $new_image);
             $pdo->commit();
             $_SESSION['admin_media_notice'] = $previous === '' ? 'Product image uploaded.' : 'Product image replaced.';
         } elseif ($action === 'delete') {
@@ -61,8 +64,23 @@ if ($is_post) {
             if (auth_post_string('confirm') !== 'yes') {
                 throw new DomainException('Confirm permanent deletion before continuing.');
             }
-            if (!@unlink($delete_image['path'])) {
+            // Unassigned files have no product ID. Keep the relative path as the identifier.
+            $pdo->beginTransaction();
+            admin_audit($pdo, $actor, 'IMAGE_DELETE', 'media', 0, $delete_image['relative'], 'Deleted');
+            $pending = $delete_image['path'] . '.pending-' . bin2hex(random_bytes(8));
+            if (!@rename($delete_image['path'], $pending)) {
                 throw new DomainException('The image could not be deleted. Check storage permissions and try again.');
+            }
+            try {
+                $pdo->commit();
+            } catch (PDOException $failure) {
+                if (!@rename($pending, $delete_image['path'])) {
+                    error_log('Failed to restore staged media file: ' . basename($pending));
+                }
+                throw $failure;
+            }
+            if (!@unlink($pending)) {
+                error_log('Failed to remove staged media file: ' . basename($pending));
             }
             $_SESSION['admin_media_notice'] = 'Unused image deleted.';
         } else {

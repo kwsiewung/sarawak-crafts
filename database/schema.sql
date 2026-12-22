@@ -1,4 +1,4 @@
--- SarawakMart | fresh install through migration 008
+-- SarawakMart | fresh install through migration 009
 -- Select the target database first. For the local demo use sarawak_crafts_test.
 -- Existing tables are not upgraded by CREATE TABLE IF NOT EXISTS.
 -- For upgrades, back up and apply only missing migrations on a copy first.
@@ -188,7 +188,16 @@ CREATE TABLE IF NOT EXISTS audit_logs (
         'STOCK_CHANGE',
         'ORDER_STATUS_CHANGE',
         'PRODUCT_CREATE',
-        'PRODUCT_UPDATE'
+        'PRODUCT_UPDATE',
+        'PRODUCT_DELETE',
+        'PUBLICATION_CHANGE',
+        'IMAGE_CHANGE',
+        'IMAGE_DELETE',
+        'CATEGORY_CREATE',
+        'CATEGORY_UPDATE',
+        'CATEGORY_DELETE',
+        'MEMBER_STATUS_CHANGE',
+        'ORDER_DETAILS_CHANGE'
     ) NOT NULL,
 
     target_table VARCHAR(50) NOT NULL,

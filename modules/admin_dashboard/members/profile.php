@@ -2,6 +2,8 @@
 
 require_once __DIR__ . '/../../auth/auth.php';
 $admin_user = auth_require_role('admin');
+require_once __DIR__ . '/../includes/audit.php';
+$actor = (int) $admin_user['user_id'];
 $is_post = auth_form_is_post();
 header('Cache-Control: no-store');
 
@@ -42,14 +44,23 @@ if ($is_post) {
         $expected = $action === 'suspend' ? 'active' : 'suspended';
         $next = $action === 'suspend' ? 'suspended' : 'active';
         try {
+            $pdo->beginTransaction();
             $update = $pdo->prepare("UPDATE users SET status = ? WHERE user_id = ? AND role = 'member' AND status = ?");
             $update->execute([$next, $id, $expected]);
-            if ($update->rowCount()) {
+            $changed = $update->rowCount();
+            if ($changed) {
+                admin_audit($pdo, $actor, 'MEMBER_STATUS_CHANGE', 'users', $id, $expected, $next);
+            }
+            $pdo->commit();
+            if ($changed) {
                 $_SESSION['admin_member_notice'] = $action === 'suspend' ? 'Member suspended.' : 'Member reactivated.';
                 auth_redirect($profile_path);
             }
             $error = 'The status on this form is no longer current. Review the account and try again.';
         } catch (PDOException $exception) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
             error_log('Admin member status update failed: ' . $exception->getCode());
             $error = 'The member status could not be updated. Please try again.';
         }

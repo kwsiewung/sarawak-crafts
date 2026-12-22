@@ -2,6 +2,8 @@
 
 require_once __DIR__ . '/../../auth/auth.php';
 $admin_user = auth_require_role('admin');
+require_once __DIR__ . '/../includes/audit.php';
+$actor = (int) $admin_user['user_id'];
 $is_post = auth_form_is_post();
 $pdo = auth_db();
 $base_url = auth_base_url();
@@ -37,12 +39,24 @@ if ($is_post) {
             $errors[] = 'Confirm permanent deletion before continuing.';
         } else {
             try {
+                $pdo->beginTransaction();
+                $lock = $pdo->prepare('SELECT category_name FROM categories WHERE category_id = ? FOR UPDATE');
+                $lock->execute([$id]);
+                $oldName = $lock->fetchColumn();
                 // The foreign key also covers products assigned after the count was read.
                 $delete = $pdo->prepare('DELETE FROM categories WHERE category_id = ?');
                 $delete->execute([$id]);
-                $_SESSION['admin_category_notice'] = $delete->rowCount() ? 'Category deleted.' : 'Category was already removed.';
+                $deleted = $delete->rowCount();
+                if ($deleted) {
+                    admin_audit($pdo, $actor, 'CATEGORY_DELETE', 'categories', $id, $oldName, 'Deleted');
+                }
+                $pdo->commit();
+                $_SESSION['admin_category_notice'] = $deleted ? 'Category deleted.' : 'Category was already removed.';
                 auth_redirect($route);
             } catch (PDOException $error) {
+                if ($pdo->inTransaction()) {
+                    $pdo->rollBack();
+                }
                 if ((int) ($error->errorInfo[1] ?? 0) === 1451) {
                     $errors[] = 'This category still has products. Move them to another category before deleting it.';
                 } else {
@@ -63,23 +77,31 @@ if ($is_post) {
         if (!$errors) {
             $fields = [$category['category_name'], $category['description'] === '' ? null : $category['description']];
             try {
+                $pdo->beginTransaction();
                 if ($mode === 'add') {
                     $pdo->prepare('INSERT INTO categories (category_name, description) VALUES (?, ?)')->execute($fields);
+                    admin_audit($pdo, $actor, 'CATEGORY_CREATE', 'categories', (int) $pdo->lastInsertId(), null, $fields[0]);
                 } else {
+                    $lock = $pdo->prepare('SELECT category_name, description FROM categories WHERE category_id = ? FOR UPDATE');
+                    $lock->execute([$id]);
+                    $before = $lock->fetch();
+                    if (!$before) {
+                        $pdo->rollBack();
+                        http_response_code(404);
+                        exit('Category not found.');
+                    }
                     $update = $pdo->prepare('UPDATE categories SET category_name = ?, description = ? WHERE category_id = ?');
                     $update->execute([...$fields, $id]);
-                    if (!$update->rowCount()) {
-                        $exists = $pdo->prepare('SELECT 1 FROM categories WHERE category_id = ?');
-                        $exists->execute([$id]);
-                        if (!$exists->fetchColumn()) {
-                            http_response_code(404);
-                            exit('Category not found.');
-                        }
-                    }
+                    admin_audit_fields($pdo, $actor, 'CATEGORY_UPDATE', 'categories', $id, $before,
+                        ['category_name' => $fields[0], 'description' => $fields[1]]);
                 }
+                $pdo->commit();
                 $_SESSION['admin_category_notice'] = $mode === 'add' ? 'Category added.' : 'Category updated.';
                 auth_redirect($route);
             } catch (PDOException $error) {
+                if ($pdo->inTransaction()) {
+                    $pdo->rollBack();
+                }
                 if (auth_is_duplicate($error)) {
                     $errors[] = 'A category with this name already exists.';
                 } else {
